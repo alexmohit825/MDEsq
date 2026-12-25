@@ -146,6 +146,13 @@ struct FMVCalculatorView: View {
             }
 
             Chart {
+                // Shaded Emerald FMV Safe-Harbor Corridor (P25–P75)
+                RectangleMark(
+                    yStart: .value("FMV Safe Harbor Low", Int(viewModel.selectedSpecialty.compP25)),
+                    yEnd: .value("FMV Safe Harbor High", Int(viewModel.selectedSpecialty.compP75))
+                )
+                .foregroundStyle(MDEsqTheme.emerald.opacity(0.09))
+
                 ForEach(chartData) { item in
                     BarMark(
                         x: .value("Tier", item.label),
@@ -192,6 +199,14 @@ struct FMVCalculatorView: View {
                         .foregroundStyle(MDEsqTheme.parchment)
                 }
             }
+
+            // Compensation Composition & Unpaid Call Subsidy Breakdown Bar
+            CompStackBreakdownBar(
+                baseSalary: Int(viewModel.offeredBaseSalary),
+                wRVUBonus: viewModel.annualProductivityBonus,
+                paidCallComp: viewModel.annualOfferedCallComp,
+                uncompCallLoss: viewModel.uncompensatedCallSubsidyLoss
+            )
 
             // Dual Metric Strip
             HStack(spacing: 10) {

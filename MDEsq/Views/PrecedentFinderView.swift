@@ -264,42 +264,50 @@ private struct PrecedentFolioCard: View {
     private var p: LegalPrecedent { scored.precedent }
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 12) {
-            // Jurisdiction & Match Badge Row
-            HStack {
-                Text(p.jurisdiction)
-                    .font(.system(size: 11, weight: .black, design: .monospaced))
-                    .padding(.horizontal, 8)
-                    .padding(.vertical, 3)
-                    .background(MDEsqTheme.gold)
-                    .foregroundStyle(Color.white)
-                    .clipShape(RoundedRectangle(cornerRadius: 6))
+        let isSCOTUS = p.court.contains("United States Supreme Court")
+        return VStack(alignment: .leading, spacing: 12) {
+            // Judicial Court Seal + Statutory Ref + Match Strength Meter
+                HStack(spacing: 10) {
+                    JurisdictionCourtSealView(jurisdiction: p.jurisdiction, isSCOTUS: isSCOTUS)
 
-                Text(p.statutoryRef)
-                    .font(.system(size: 11, weight: .bold, design: .monospaced))
-                    .foregroundStyle(MDEsqTheme.goldLight)
+                    VStack(alignment: .leading, spacing: 3) {
+                        Text(p.statutoryRef)
+                            .font(.system(size: 11, weight: .bold, design: .monospaced))
+                            .foregroundStyle(MDEsqTheme.gold)
+                        Text(p.court)
+                            .font(.caption2.weight(.semibold))
+                            .foregroundStyle(MDEsqTheme.slateMuted)
+                            .lineLimit(1)
+                    }
 
-                Spacer()
+                    Spacer()
 
-                Text("\(scored.matchScore)% MATCH")
-                    .font(.system(size: 10, weight: .bold, design: .monospaced))
-                    .padding(.horizontal, 8)
-                    .padding(.vertical, 3)
-                    .background(MDEsqTheme.emerald.opacity(0.18))
-                    .foregroundStyle(MDEsqTheme.emerald)
-                    .clipShape(Capsule())
-            }
+                    VStack(alignment: .trailing, spacing: 4) {
+                        Text("\(scored.matchScore)% MATCH")
+                            .font(.system(size: 10, weight: .bold, design: .monospaced))
+                            .foregroundStyle(MDEsqTheme.emerald)
+                        GeometryReader { geo in
+                            ZStack(alignment: .leading) {
+                                Capsule().fill(MDEsqTheme.navyElevated)
+                                Capsule()
+                                    .fill(MDEsqTheme.emerald)
+                                    .frame(width: geo.size.width * CGFloat(scored.matchScore) / 100.0)
+                            }
+                        }
+                        .frame(width: 64, height: 5)
+                    }
+                }
 
-            // Case Name & Citation in New York Serif
-            VStack(alignment: .leading, spacing: 2) {
-                Text(p.caseName)
-                    .font(.system(size: 19, weight: .bold, design: .serif))
-                    .foregroundStyle(MDEsqTheme.ivory)
-                Text("\(p.citation) • \(p.court)")
-                    .font(.system(size: 12, design: .serif))
-                    .italic()
-                    .foregroundStyle(MDEsqTheme.parchment.opacity(0.85))
-            }
+                // Case Name & Citation in New York Serif
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(p.caseName)
+                        .font(.system(size: 19, weight: .bold, design: .serif))
+                        .foregroundStyle(MDEsqTheme.ivory)
+                    Text(p.citation)
+                        .font(.system(size: 12, design: .serif))
+                        .italic()
+                        .foregroundStyle(MDEsqTheme.parchment.opacity(0.85))
+                }
 
             HStack(spacing: 8) {
                 Label(p.specialty, systemImage: "stethoscope")
@@ -362,8 +370,15 @@ private struct PrecedentFolioCard: View {
                     )
             }
         }
-        .padding(16)
+        .padding(.leading, 18)
+        .padding(.trailing, 16)
+        .padding(.vertical, 16)
         .background(MDEsqTheme.navyCard)
+        .overlay(alignment: .leading) {
+            Rectangle()
+                .fill(isSCOTUS ? MDEsqTheme.purpleJudicial : MDEsqTheme.gold)
+                .frame(width: 4)
+        }
         .clipShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
         .overlay(
             RoundedRectangle(cornerRadius: 16, style: .continuous)

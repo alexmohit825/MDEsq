@@ -125,13 +125,22 @@ struct DepositionMasterclassView: View {
     // MARK: - Interactive Mock Cross-Examination Simulator
     private var simulatorSection: some View {
         VStack(alignment: .leading, spacing: 16) {
-            HStack {
-                Label("MASTERY: \(masteredCount)/\(DepositionDatabase.mockScenarios.count) COURTROOM A+", systemImage: "checkmark.shield.fill")
-                    .font(.system(size: 11, weight: .bold, design: .monospaced))
-                    .foregroundStyle(masteredCount == DepositionDatabase.mockScenarios.count ? MDEsqTheme.emerald : MDEsqTheme.gold)
+            HStack(spacing: 12) {
+                DepositionMasteryRingView(
+                    mastered: masteredCount,
+                    total: DepositionDatabase.mockScenarios.count
+                )
+                VStack(alignment: .leading, spacing: 2) {
+                    Text("CROSS-EXAMINATION MASTERY")
+                        .font(.system(size: 9.5, weight: .bold, design: .monospaced))
+                        .foregroundStyle(MDEsqTheme.slateMuted)
+                    Text("\(masteredCount) of \(DepositionDatabase.mockScenarios.count) Courtroom Traps Mastered")
+                        .font(.subheadline.weight(.bold))
+                        .foregroundStyle(masteredCount == DepositionDatabase.mockScenarios.count ? MDEsqTheme.emerald : MDEsqTheme.ivory)
+                }
                 Spacer()
                 if !selectedOptionByScenario.isEmpty {
-                    Button("Reset Drill") {
+                    Button("Reset") {
                         MDEsqHaptics.selection()
                         selectedOptionByScenario = [:]
                         persistSelections()
@@ -261,33 +270,12 @@ struct DepositionMasterclassView: View {
                     .multilineTextAlignment(.center)
             }
 
-            // Circular Tactile Ring
-            ZStack {
-                Circle()
-                    .stroke(MDEsqTheme.navyElevated, lineWidth: 14)
-                    .frame(width: 190, height: 190)
-
-                Circle()
-                    .trim(from: 0, to: CGFloat(metronomeSecondsElapsed) / 5.0)
-                    .stroke(
-                        metronomeSecondsElapsed == 5 ? MDEsqTheme.emerald : MDEsqTheme.gold,
-                        style: StrokeStyle(lineWidth: 14, lineCap: .round)
-                    )
-                    .rotationEffect(.degrees(-90))
-                    .animation(.easeInOut(duration: 0.4), value: metronomeSecondsElapsed)
-                    .frame(width: 190, height: 190)
-
-                VStack(spacing: 4) {
-                    Text("\(metronomeSecondsElapsed).0s")
-                        .font(.system(size: 42, weight: .black, design: .monospaced))
-                        .foregroundStyle(metronomeSecondsElapsed == 5 ? MDEsqTheme.emerald : MDEsqTheme.ivory)
-                        .contentTransition(.numericText())
-                    Text(metronomeSecondsElapsed == 5 ? "SPEAK NOW" : (isMetronomeRunning ? "HOLD SILENCE" : "READY"))
-                        .font(.system(size: 11, weight: .bold, design: .monospaced))
-                        .foregroundStyle(metronomeSecondsElapsed == 5 ? MDEsqTheme.emerald : MDEsqTheme.gold)
-                }
-            }
-            .padding(.vertical, 8)
+            // Dual-Ring Breathing Cadence Radar Graphic
+            DepositionBreathingRadarView(
+                secondsElapsed: metronomeSecondsElapsed,
+                isRunning: isMetronomeRunning
+            )
+            .padding(.vertical, 6)
 
             Text(metronomeStatusText)
                 .font(.system(size: 13.5, design: .serif))

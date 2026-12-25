@@ -637,6 +637,39 @@ private struct StatutesAndSettingsSheetView: View {
 
                 ScrollView {
                     VStack(alignment: .leading, spacing: 18) {
+                        // SalishArk Studio Press Colophon & Surgeon's Clinical Note
+                        VStack(alignment: .leading, spacing: 12) {
+                            HStack(spacing: 14) {
+                                SalishArkCrestView(size: 54, tint: MDEsqTheme.gold, secondaryTint: MDEsqTheme.emerald)
+                                VStack(alignment: .leading, spacing: 3) {
+                                    Text("SALISHARK CLINICAL-LEGAL STUDIO")
+                                        .font(.system(size: 9.5, weight: .bold, design: .monospaced))
+                                        .foregroundStyle(MDEsqTheme.gold)
+                                    Text("MD Esq. — Physician Defense Folio")
+                                        .font(.system(size: 17, weight: .bold, design: .serif))
+                                        .foregroundStyle(MDEsqTheme.ivory)
+                                    Text("Pacific Northwest • Architected by A. Alex Mohit, MD")
+                                        .font(.caption2.weight(.semibold))
+                                        .foregroundStyle(MDEsqTheme.slateMuted)
+                                }
+                            }
+
+                            Text("“Physicians spend decades mastering medicine and surgery, yet enter hospital contract negotiations, medical executive committee reviews, and depositions unarmed. SalishArk built MD Esq. so every practicing clinician carries an uncompromised statutory reference folio in their pocket.”")
+                                .font(.system(size: 13, design: .serif))
+                                .italic()
+                                .foregroundStyle(MDEsqTheme.parchment)
+                                .padding(12)
+                                .background(MDEsqTheme.navyElevated)
+                                .clipShape(RoundedRectangle(cornerRadius: 10))
+                        }
+                        .padding(16)
+                        .background(MDEsqTheme.navyCard)
+                        .clipShape(RoundedRectangle(cornerRadius: 16))
+                        .overlay(
+                            RoundedRectangle(cornerRadius: 16)
+                                .stroke(MDEsqTheme.borderSubtle, lineWidth: 1)
+                        )
+
                         // Rule 7 Persistent Ungated In-App Rating & Review Card
                         VStack(alignment: .leading, spacing: 10) {
                             HStack(alignment: .top, spacing: 10) {

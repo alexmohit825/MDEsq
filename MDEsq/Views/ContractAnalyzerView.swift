@@ -108,19 +108,21 @@ struct ContractAnalyzerView: View {
 
     private var documentIntakeCard: some View {
         VStack(alignment: .leading, spacing: 14) {
-            HStack {
-                Image(systemName: "doc.viewfinder.fill")
-                    .foregroundStyle(MDEsqTheme.gold)
-                VStack(alignment: .leading, spacing: 2) {
+            HStack(spacing: 12) {
+                ContractIntakeIllustrationView()
+                VStack(alignment: .leading, spacing: 3) {
                     Text("ACTIVE DOCUMENT FOLIO")
                         .font(.system(size: 10, weight: .bold, design: .monospaced))
-                        .foregroundStyle(MDEsqTheme.slateMuted)
+                        .foregroundStyle(MDEsqTheme.gold)
                     Text(viewModel.documentTitle)
-                        .font(.subheadline.weight(.semibold))
+                        .font(.subheadline.weight(.bold))
                         .foregroundStyle(MDEsqTheme.ivory)
-                        .lineLimit(1)
+                        .lineLimit(2)
+                    Text("PDFKit • Vision Camera OCR • 9 Statutory Rules")
+                        .font(.system(size: 10, design: .monospaced))
+                        .foregroundStyle(MDEsqTheme.slateMuted)
                 }
-                Spacer()
+                Spacer(minLength: 4)
                 if !viewModel.contractText.isEmpty {
                     Button {
                         viewModel.clearContract()
@@ -295,26 +297,14 @@ struct ContractAnalyzerView: View {
         }()
 
         return VStack(alignment: .leading, spacing: 14) {
-            HStack(spacing: 16) {
-                ZStack {
-                    Circle()
-                        .stroke(gradeColor.opacity(0.2), lineWidth: 6)
-                        .frame(width: 68, height: 68)
-                    Circle()
-                        .trim(from: 0, to: CGFloat(max(8, viewModel.overallRiskScore)) / 100.0)
-                        .stroke(gradeColor, style: StrokeStyle(lineWidth: 6, lineCap: .round))
-                        .rotationEffect(.degrees(-90))
-                        .frame(width: 68, height: 68)
-                    VStack(spacing: 0) {
-                        Text(viewModel.overallGrade)
-                            .font(.system(size: 26, weight: .black, design: .serif))
-                            .foregroundStyle(gradeColor)
-                        Text("\(viewModel.overallRiskScore) PTS")
-                            .font(.system(size: 9, weight: .bold, design: .monospaced))
-                            .foregroundStyle(MDEsqTheme.slateMuted)
-                        .contentTransition(.numericText())
-                    }
-                }
+            HStack(alignment: .center, spacing: 14) {
+                ContractRiskGaugeView(
+                    score: viewModel.overallRiskScore,
+                    grade: viewModel.overallGrade,
+                    rules: ContractDatabase.clauseRules,
+                    flaggedIDs: Set(viewModel.flaggedClauses.map { $0.id })
+                )
+                .frame(width: 146)
 
                 VStack(alignment: .leading, spacing: 4) {
                     Text("EXECUTIVE RISK ASSESSMENT")
@@ -554,6 +544,8 @@ private struct ClauseRedlineCard: View {
                     .foregroundStyle(MDEsqTheme.ivory.opacity(0.92))
             }
 
+            RedlineFlowConnectorView()
+
             // 3. RECOMMENDED REDLINE REPLACEMENT (EMERALD FOLIO)
             VStack(alignment: .leading, spacing: 6) {
                 HStack {
@@ -656,8 +648,15 @@ private struct ClauseRedlineCard: View {
                 .disabled(isGeneratingAI)
             }
         }
-        .padding(16)
+        .padding(.leading, 18)
+        .padding(.trailing, 16)
+        .padding(.vertical, 16)
         .background(MDEsqTheme.navyCard)
+        .overlay(alignment: .leading) {
+            Rectangle()
+                .fill(severityColor)
+                .frame(width: 4)
+        }
         .clipShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
         .overlay(
             RoundedRectangle(cornerRadius: 16, style: .continuous)

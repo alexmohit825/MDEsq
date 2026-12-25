@@ -157,6 +157,8 @@ struct PeerReviewView: View {
                 persistPeerReviewState()
             }
 
+            NPDB30DayRunwayView(suspensionStartDate: suspensionStartDate)
+
             HStack(spacing: 10) {
                 deadlineTile(
                     tag: "DAY 14",
@@ -237,8 +239,7 @@ struct PeerReviewView: View {
                     .contentTransition(.numericText())
             }
 
-            ProgressView(value: Double(shamScore), total: 100)
-                .tint(verdict.color)
+            ShamSeverityGaugeBar(score: shamScore)
 
             Text(verdict.advice)
                 .font(.footnote)

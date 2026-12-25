@@ -248,9 +248,41 @@ final class ContractAnalyzerViewModel: ObservableObject {
             func beginNewPage() {
                 ctx.beginPage()
                 cursorY = margin
-                // Top thin gold header rule
-                UIColor(red: 0.64, green: 0.44, blue: 0.05, alpha: 1.0).setFill()
+                // Top thin cobalt header rule
+                UIColor(red: 0.114, green: 0.306, blue: 0.847, alpha: 1.0).setFill()
                 ctx.fill(CGRect(x: margin, y: 26, width: contentWidth, height: 2))
+            }
+
+            func drawSalishArkPDFSeal(at origin: CGPoint, size s: CGFloat) {
+                let cg = ctx.cgContext
+                cg.saveGState()
+                let cobalt = UIColor(red: 0.114, green: 0.306, blue: 0.847, alpha: 1.0).cgColor
+                let emerald = UIColor(red: 0.020, green: 0.588, blue: 0.412, alpha: 1.0).cgColor
+                let cx = origin.x + s * 0.5
+
+                cg.setStrokeColor(cobalt)
+                cg.setLineWidth(1.2)
+                cg.strokeEllipse(in: CGRect(x: origin.x, y: origin.y, width: s, height: s))
+
+                // Central surgical pillar
+                cg.setLineWidth(1.6)
+                cg.move(to: CGPoint(x: cx, y: origin.y + s * 0.22))
+                cg.addLine(to: CGPoint(x: cx, y: origin.y + s * 0.66))
+                cg.strokePath()
+
+                // Judicial beam
+                cg.setLineWidth(1.2)
+                cg.move(to: CGPoint(x: origin.x + s * 0.25, y: origin.y + s * 0.37))
+                cg.addLine(to: CGPoint(x: origin.x + s * 0.75, y: origin.y + s * 0.37))
+                cg.strokePath()
+
+                // Salish Sea coastal arc
+                cg.setStrokeColor(emerald)
+                cg.setLineWidth(1.4)
+                cg.move(to: CGPoint(x: origin.x + s * 0.24, y: origin.y + s * 0.74))
+                cg.addQuadCurve(to: CGPoint(x: origin.x + s * 0.76, y: origin.y + s * 0.74), control: CGPoint(x: cx, y: origin.y + s * 0.64))
+                cg.strokePath()
+                cg.restoreGState()
             }
 
             func ensureSpace(_ needed: CGFloat) {
@@ -274,8 +306,10 @@ final class ContractAnalyzerViewModel: ObservableObject {
 
             beginNewPage()
 
-            // Executive Masthead
-            drawText("MD ESQ. — EXECUTIVE PHYSICIAN CONTRACT REDLINE DOSSIER", font: .boldSystemFont(ofSize: 15), color: UIColor(red: 0.06, green: 0.09, blue: 0.16, alpha: 1.0), spacingAfter: 4)
+            // SalishArk Legal Folio Masthead + Vector Seal
+            drawSalishArkPDFSeal(at: CGPoint(x: pageBounds.width - margin - 38, y: 36), size: 36)
+            drawText("SALISHARK LEGAL FOLIO  •  MD ESQ.", font: .monospacedSystemFont(ofSize: 8.5, weight: .bold), color: UIColor(red: 0.114, green: 0.306, blue: 0.847, alpha: 1.0), spacingAfter: 2)
+            drawText("EXECUTIVE PHYSICIAN CONTRACT REDLINE DOSSIER", font: .boldSystemFont(ofSize: 15), color: UIColor(red: 0.06, green: 0.09, blue: 0.16, alpha: 1.0), spacingAfter: 4)
             drawText("Document Audited: \(documentTitle)   |   Date: \(dateStr)", font: .systemFont(ofSize: 10), color: .darkGray, spacingAfter: 4)
             drawText("Executive Risk Score: \(overallRiskScore)/100 (Grade \(overallGrade))   |   Flagged Clauses: \(flaggedClauses.count)", font: .boldSystemFont(ofSize: 11), color: overallGrade == "A" || overallGrade == "B" ? UIColor(red: 0.02, green: 0.52, blue: 0.36, alpha: 1.0) : UIColor(red: 0.78, green: 0.11, blue: 0.18, alpha: 1.0), spacingAfter: 14)
 

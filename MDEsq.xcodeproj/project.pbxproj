@@ -23,6 +23,7 @@
 		AA01000E2A00000100000001 /* PeerReviewView.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA02000E2A00000100000001 /* PeerReviewView.swift */; };
 		AA01000F2A00000100000001 /* DepositionMasterclassView.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA02000F2A00000100000001 /* DepositionMasterclassView.swift */; };
 		AA0100102A00000100000001 /* FMVCalculatorView.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0200102A00000100000001 /* FMVCalculatorView.swift */; };
+		AA0100122A00000100000001 /* MDEsqGraphics.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0200132A00000100000001 /* MDEsqGraphics.swift */; };
 		AA0100112A00000100000001 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = AA0200112A00000100000001 /* Assets.xcassets */; };
 /* End PBXBuildFile section */
 
@@ -44,6 +45,7 @@
 		AA02000E2A00000100000001 /* PeerReviewView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PeerReviewView.swift; sourceTree = "<group>"; };
 		AA02000F2A00000100000001 /* DepositionMasterclassView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DepositionMasterclassView.swift; sourceTree = "<group>"; };
 		AA0200102A00000100000001 /* FMVCalculatorView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FMVCalculatorView.swift; sourceTree = "<group>"; };
+		AA0200132A00000100000001 /* MDEsqGraphics.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MDEsqGraphics.swift; sourceTree = "<group>"; };
 		AA0200112A00000100000001 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
 		AA0200122A00000100000001 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
 /* End PBXFileReference section */
@@ -128,6 +130,7 @@
 				AA02000E2A00000100000001 /* PeerReviewView.swift */,
 				AA02000F2A00000100000001 /* DepositionMasterclassView.swift */,
 				AA0200102A00000100000001 /* FMVCalculatorView.swift */,
+				AA0200132A00000100000001 /* MDEsqGraphics.swift */,
 			);
 			path = Views;
 			sourceTree = "<group>";
@@ -225,6 +228,7 @@
 				AA01000E2A00000100000001 /* PeerReviewView.swift in Sources */,
 				AA01000F2A00000100000001 /* DepositionMasterclassView.swift in Sources */,
 				AA0100102A00000100000001 /* FMVCalculatorView.swift in Sources */,
+				AA0100122A00000100000001 /* MDEsqGraphics.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};

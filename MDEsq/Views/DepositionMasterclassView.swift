@@ -3,9 +3,9 @@ import StoreKit
 
 struct DepositionMasterclassView: View {
     enum TrainingMode: String, CaseIterable {
-        case simulator = "Cross-Exam Simulator"
-        case metronome = "5s Pause Metronome"
-        case rules = "8 Rules & Reptile"
+        case simulator = "Simulator"
+        case metronome = "5s Pause"
+        case rules = "8 Rules"
     }
 
     @Environment(\.requestReview) private var requestReview
@@ -49,8 +49,7 @@ struct DepositionMasterclassView: View {
                 MDEsqTheme.obsidian.ignoresSafeArea()
 
                 ScrollView {
-                    VStack(alignment: .leading, spacing: 20) {
-                        headerBanner
+                    VStack(alignment: .leading, spacing: 14) {
                         modeSelector
 
                         switch selectedMode {
@@ -64,12 +63,13 @@ struct DepositionMasterclassView: View {
                         }
                     }
                     .padding(.horizontal, 16)
-                    .padding(.top, 12)
-                    .padding(.bottom, 110)
+                    .padding(.top, 10)
+                    .padding(.bottom, 28)
                 }
             }
-            .navigationTitle("Deposition Masterclass")
+            .navigationTitle("Deposition")
             .navigationBarTitleDisplayMode(.inline)
+            .mdesqGlobalToolbar()
             .onReceive(metronomeTimer) { _ in
                 guard isMetronomeRunning else { return }
                 if metronomeSecondsElapsed < 5 {
@@ -156,7 +156,7 @@ struct DepositionMasterclassView: View {
                             .padding(.horizontal, 8)
                             .padding(.vertical, 3)
                             .background(MDEsqTheme.crimson)
-                            .foregroundStyle(MDEsqTheme.ivory)
+                            .foregroundStyle(Color.white)
                             .clipShape(RoundedRectangle(cornerRadius: 5))
                         Text(scenario.category.uppercased())
                             .font(.system(size: 10, weight: .bold, design: .monospaced))
@@ -307,7 +307,7 @@ struct DepositionMasterclassView: View {
                         .frame(maxWidth: .infinity)
                         .padding(.vertical, 14)
                         .background(MDEsqTheme.gold)
-                        .foregroundStyle(MDEsqTheme.obsidian)
+                        .foregroundStyle(Color.white)
                         .clipShape(RoundedRectangle(cornerRadius: 12))
                 }
 
@@ -377,7 +377,7 @@ struct DepositionMasterclassView: View {
                             .padding(.horizontal, 8)
                             .padding(.vertical, 3)
                             .background(MDEsqTheme.gold)
-                            .foregroundStyle(MDEsqTheme.obsidian)
+                            .foregroundStyle(Color.white)
                             .clipShape(RoundedRectangle(cornerRadius: 4))
                         Text(rule.subtitle)
                             .font(.caption.weight(.semibold))

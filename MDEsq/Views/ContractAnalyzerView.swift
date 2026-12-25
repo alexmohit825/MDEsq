@@ -18,8 +18,7 @@ struct ContractAnalyzerView: View {
                 MDEsqTheme.obsidian.ignoresSafeArea()
 
                 ScrollView {
-                    VStack(alignment: .leading, spacing: 20) {
-                        executiveHeaderBanner
+                    VStack(alignment: .leading, spacing: 14) {
                         documentIntakeCard
                         if viewModel.hasAnalyzed {
                             executiveScoreboardCard
@@ -29,8 +28,8 @@ struct ContractAnalyzerView: View {
                         }
                     }
                     .padding(.horizontal, 16)
-                    .padding(.top, 12)
-                    .padding(.bottom, 110)
+                    .padding(.top, 10)
+                    .padding(.bottom, 28)
                 }
 
                 if let toast = viewModel.copiedToastMessage {
@@ -39,28 +38,9 @@ struct ContractAnalyzerView: View {
                         .padding(.bottom, 16)
                 }
             }
-            .navigationTitle("Contract Redline Auditor")
+            .navigationTitle("Contract Auditor")
             .navigationBarTitleDisplayMode(.inline)
-            .toolbar {
-                ToolbarItem(placement: .topBarTrailing) {
-                    if viewModel.hasAnalyzed {
-                        if let pdfURL = viewModel.generateRedlinePDFURL() {
-                            ShareLink(
-                                item: pdfURL,
-                                subject: Text("MD Esq. Contract Redline PDF Dossier — \(viewModel.documentTitle)"),
-                                message: Text("Attached is the formatted PDF physician contract audit and proposed redline replacements.")
-                            ) {
-                                HStack(spacing: 4) {
-                                    Image(systemName: "doc.richtext")
-                                    Text("Export PDF")
-                                        .font(.caption.weight(.semibold))
-                                }
-                                .foregroundStyle(MDEsqTheme.gold)
-                            }
-                        }
-                    }
-                }
-            }
+            .mdesqGlobalToolbar()
             .sheet(isPresented: $showCameraScanner) {
                 DocumentCameraScannerSheet { scannedImages in
                     Task {
@@ -166,7 +146,7 @@ struct ContractAnalyzerView: View {
                     .frame(maxWidth: .infinity)
                     .padding(.vertical, 12)
                     .background(MDEsqTheme.gold)
-                    .foregroundStyle(MDEsqTheme.obsidian)
+                    .foregroundStyle(Color.white)
                     .clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
                 }
 
@@ -281,7 +261,7 @@ struct ContractAnalyzerView: View {
                                 .padding(.horizontal, 14)
                                 .padding(.vertical, 8)
                                 .background(MDEsqTheme.gold)
-                                .foregroundStyle(MDEsqTheme.obsidian)
+                                .foregroundStyle(Color.white)
                                 .clipShape(Capsule())
                         }
                     }
@@ -427,29 +407,45 @@ struct ContractAnalyzerView: View {
     }
 
     private var emptyStateBriefingCard: some View {
-        VStack(alignment: .leading, spacing: 12) {
-            Label("9-POINT STATUTORY AUDIT COVERAGE • PHYSICIAN DEFENSE", systemImage: "checklist.checked")
-                .font(.system(size: 11, weight: .bold, design: .monospaced))
-                .foregroundStyle(MDEsqTheme.gold)
+        let cols = [
+            GridItem(.flexible(), spacing: 10),
+            GridItem(.flexible(), spacing: 10)
+        ]
+        return VStack(alignment: .leading, spacing: 10) {
+            HStack {
+                Label("9-POINT STATUTORY AUDIT COVERAGE", systemImage: "checkmark.shield.fill")
+                    .font(.system(size: 10.5, weight: .bold, design: .monospaced))
+                    .foregroundStyle(MDEsqTheme.gold)
+                Spacer()
+                Text("RCW 49.62 • STARK")
+                    .font(.system(size: 9.5, weight: .semibold, design: .monospaced))
+                    .foregroundStyle(MDEsqTheme.slateMuted)
+            }
 
-            ForEach(ContractDatabase.clauseRules) { rule in
-                HStack(alignment: .top, spacing: 10) {
-                    Image(systemName: "shield.lefthalf.filled")
-                        .font(.caption)
-                        .foregroundStyle(MDEsqTheme.gold)
-                        .padding(.top, 2)
-                    VStack(alignment: .leading, spacing: 2) {
+            LazyVGrid(columns: cols, spacing: 8) {
+                ForEach(ContractDatabase.clauseRules) { rule in
+                    VStack(alignment: .leading, spacing: 3) {
+                        Text(rule.category.uppercased())
+                            .font(.system(size: 8.5, weight: .bold, design: .monospaced))
+                            .foregroundStyle(rule.severity == .critical ? MDEsqTheme.crimson : MDEsqTheme.gold)
+                            .lineLimit(1)
                         Text(rule.title)
-                            .font(.subheadline.weight(.semibold))
+                            .font(.system(size: 12, weight: .semibold))
                             .foregroundStyle(MDEsqTheme.ivory)
+                            .lineLimit(2)
                         Text(rule.statutoryCitation)
-                            .font(.system(size: 11, design: .monospaced))
+                            .font(.system(size: 9.5, design: .monospaced))
                             .foregroundStyle(MDEsqTheme.slateMuted)
+                            .lineLimit(1)
                     }
+                    .padding(10)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .background(MDEsqTheme.navyElevated)
+                    .clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
                 }
             }
         }
-        .padding(16)
+        .padding(14)
         .background(MDEsqTheme.navyCard)
         .clipShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
         .overlay(
@@ -461,16 +457,16 @@ struct ContractAnalyzerView: View {
     private func toastBanner(message: String) -> some View {
         HStack(spacing: 8) {
             Image(systemName: "checkmark.seal.fill")
-                .foregroundStyle(MDEsqTheme.obsidian)
+                .foregroundStyle(Color.white)
             Text(message)
                 .font(.caption.weight(.bold))
-                .foregroundStyle(MDEsqTheme.obsidian)
+                .foregroundStyle(Color.white)
         }
         .padding(.horizontal, 16)
         .padding(.vertical, 10)
         .background(MDEsqTheme.gold)
         .clipShape(Capsule())
-        .shadow(color: .black.opacity(0.4), radius: 8, y: 4)
+        .shadow(color: .black.opacity(0.16), radius: 8, y: 4)
     }
 }
 

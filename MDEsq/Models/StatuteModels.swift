@@ -1,121 +1,41 @@
 import SwiftUI
 import UIKit
 
-// MARK: - MDEsq Luminous Editorial Legal Folio Design System (Sunlit Alabaster & Midnight Sapphire)
-
-public enum MDEsqAppearanceMode: String, CaseIterable {
-    case sunlit = "Sunlit Folio"
-    case midnight = "Midnight"
-    case system = "Auto"
-
-    public var colorScheme: ColorScheme? {
-        switch self {
-        case .sunlit: return .light
-        case .midnight: return .dark
-        case .system: return nil
-        }
-    }
-
-    public var iconName: String {
-        switch self {
-        case .sunlit: return "sun.max.fill"
-        case .midnight: return "moon.stars.fill"
-        case .system: return "circle.lefthalf.filled"
-        }
-    }
-}
+// MARK: - MDEsq Crisp Clinical-Legal Light Design System (Pure White, Cool Mist & Royal Sapphire — Zero Rust/Dark)
 
 public enum MDEsqTheme {
-    private static func adaptive(light: UIColor, dark: UIColor) -> Color {
-        Color(UIColor { traits in
-            traits.userInterfaceStyle == .dark ? dark : light
-        })
-    }
+    // Clean Bright Light Surfaces (Apple Health / Executive Legal Clarity)
+    public static let obsidian = Color(red: 0.953, green: 0.965, blue: 0.984)      // #F3F6FB Cool Daylight Mist Canvas
+    public static let navyCard = Color(red: 1.000, green: 1.000, blue: 1.000)      // #FFFFFF Pure Crisp White Card
+    public static let navyElevated = Color(red: 0.933, green: 0.953, blue: 0.980)  // #EEF3FA Soft Ice Blue Inset
+    public static let slateInk = Color(red: 0.059, green: 0.090, blue: 0.165)      // #0F172A Deep Navy Ink
 
-    // Primary Canvas & Architectural Card Surfaces
-    // In Sunlit (Light) mode: Warm Alabaster Paper (#F5F3EC) with Pure Crisp White Cards (#FFFFFF)
-    // In Midnight (Dark) mode: Luminous Sapphire (#0F172A) with Elevated Slate-Navy Cards (#1E293B)
-    public static let obsidian = adaptive(
-        light: UIColor(red: 0.96, green: 0.95, blue: 0.92, alpha: 1.0), // #F5F3EC Warm Sunlit Alabaster
-        dark:  UIColor(red: 0.06, green: 0.09, blue: 0.16, alpha: 1.0)  // #0F172A Luminous Midnight Sapphire
-    )
+    // Typography Hierarchy (High-Contrast Daylight Legibility)
+    public static let ivory = Color(red: 0.059, green: 0.090, blue: 0.165)         // #0F172A Primary Deep Navy Text
+    public static let parchment = Color(red: 0.173, green: 0.227, blue: 0.314)     // #2C3A50 Secondary Slate Text
+    public static let slateMuted = Color(red: 0.380, green: 0.443, blue: 0.533)    // #617188 Crisp Muted Subtitle
+    public static let warmPaper = Color(red: 0.980, green: 0.988, blue: 1.000)     // #FAFCFF
 
-    public static let navyCard = adaptive(
-        light: UIColor(red: 1.00, green: 1.00, blue: 1.00, alpha: 1.0), // #FFFFFF Pure Editorial White Card
-        dark:  UIColor(red: 0.11, green: 0.16, blue: 0.25, alpha: 1.0)  // #1C2840 Bright Navy Card
-    )
+    // Brand Primary Accent (Royal Judicial Sapphire — replaces all rust/brown)
+    public static let gold = Color(red: 0.114, green: 0.306, blue: 0.847)          // #1D4ED8 Royal Cobalt / Sapphire
+    public static let goldLight = Color(red: 0.145, green: 0.388, blue: 0.922)     // #2563EB Bright Sapphire
+    public static let onPrimary = Color.white                                      // Pure White text on Cobalt buttons
 
-    public static let navyElevated = adaptive(
-        light: UIColor(red: 0.93, green: 0.91, blue: 0.86, alpha: 1.0), // #EDE9DC Warm Stone Pill/Inset
-        dark:  UIColor(red: 0.15, green: 0.21, blue: 0.33, alpha: 1.0)  // #263654 Elevated Indigo Surface
-    )
-
-    public static let slateInk = adaptive(
-        light: UIColor(red: 0.06, green: 0.09, blue: 0.16, alpha: 1.0),
-        dark:  UIColor(red: 0.12, green: 0.16, blue: 0.23, alpha: 1.0)
-    )
-
-    // Typography Hierarchy (High-Contrast AA/AAA Legibility in Bright Hospital Lighting)
-    public static let ivory = adaptive(
-        light: UIColor(red: 0.06, green: 0.09, blue: 0.16, alpha: 1.0), // #0F172A Deep Oxford Ink
-        dark:  UIColor(red: 0.98, green: 0.98, blue: 0.96, alpha: 1.0)  // #FAF9F5 Crisp Ivory
-    )
-
-    public static let parchment = adaptive(
-        light: UIColor(red: 0.15, green: 0.20, blue: 0.29, alpha: 1.0), // #26334A Rich Charcoal Slate
-        dark:  UIColor(red: 0.92, green: 0.90, blue: 0.85, alpha: 1.0)  // #EBE6D9 Warm Parchment
-    )
-
-    public static let slateMuted = adaptive(
-        light: UIColor(red: 0.32, green: 0.38, blue: 0.47, alpha: 1.0), // #526178 Crisp Muted Slate
-        dark:  UIColor(red: 0.64, green: 0.70, blue: 0.78, alpha: 1.0)  // #A3B3C7 Bright Muted Silver
-    )
-
-    public static let warmPaper = Color(red: 0.99, green: 0.99, blue: 0.98)
-
-    // Executive Accents (Contrast-Tuned for Both Sunlit & Midnight Modes)
-    public static let gold = adaptive(
-        light: UIColor(red: 0.64, green: 0.44, blue: 0.05, alpha: 1.0), // #A3700D Burnished Judicial Gold
-        dark:  UIColor(red: 0.90, green: 0.73, blue: 0.30, alpha: 1.0)  // #E6BA4C Luminous Sovereign Gold
-    )
-
-    public static let goldLight = adaptive(
-        light: UIColor(red: 0.52, green: 0.35, blue: 0.04, alpha: 1.0), // #85590A Deep Antique Bronze
-        dark:  UIColor(red: 0.95, green: 0.86, blue: 0.58, alpha: 1.0)  // #F2DC94 Champagne Gold
-    )
-
-    public static let emerald = adaptive(
-        light: UIColor(red: 0.02, green: 0.52, blue: 0.36, alpha: 1.0), // #05855C Deep Judicial Emerald
-        dark:  UIColor(red: 0.10, green: 0.82, blue: 0.58, alpha: 1.0)  // #1AD194 Luminous Emerald
-    )
-
-    public static let emeraldSeal = Color(red: 0.02, green: 0.47, blue: 0.34)
-    public static let emeraldSoft = Color(red: 0.93, green: 0.99, blue: 0.96)
-
-    public static let crimson = adaptive(
-        light: UIColor(red: 0.78, green: 0.11, blue: 0.18, alpha: 1.0), // #C71C2E High-Contrast Crimson
-        dark:  UIColor(red: 0.97, green: 0.33, blue: 0.33, alpha: 1.0)  // #F85454 Vibrant Alert Red
-    )
-
-    public static let crimsonTrap = Color(red: 0.75, green: 0.07, blue: 0.24)
-    public static let crimsonSoft = Color(red: 1.00, green: 0.95, blue: 0.95)
-
-    public static let amber = adaptive(
-        light: UIColor(red: 0.76, green: 0.38, blue: 0.04, alpha: 1.0), // #C2610A Deep Amber Warning
-        dark:  UIColor(red: 0.98, green: 0.68, blue: 0.16, alpha: 1.0)  // #FAAD29 Bright Amber
-    )
-
-    public static let amberGold = Color(red: 0.71, green: 0.33, blue: 0.04)
-    public static let amberSoft = Color(red: 1.00, green: 0.98, blue: 0.92)
-    public static let royalBlue = Color(red: 0.11, green: 0.31, blue: 0.85)
-    public static let royalSoft = Color(red: 0.94, green: 0.96, blue: 1.00)
-    public static let purpleJudicial = Color(red: 0.43, green: 0.16, blue: 0.85)
-    public static let purpleSoft = Color(red: 0.96, green: 0.95, blue: 1.00)
-
-    public static let borderSubtle = adaptive(
-        light: UIColor(red: 0.84, green: 0.81, blue: 0.73, alpha: 1.0), // #D6CFC2 Crisp Folio Rule Border
-        dark:  UIColor(red: 0.22, green: 0.30, blue: 0.44, alpha: 1.0)  // #384D70 Luminous Border
-    )
+    // Semantic Clinical-Legal Accents
+    public static let emerald = Color(red: 0.020, green: 0.588, blue: 0.412)       // #059669 Crisp Surgical Emerald
+    public static let emeraldSeal = Color(red: 0.016, green: 0.471, blue: 0.341)   // #047857
+    public static let emeraldSoft = Color(red: 0.925, green: 0.992, blue: 0.961)   // #ECFDF5
+    public static let crimson = Color(red: 0.863, green: 0.149, blue: 0.149)       // #DC2626 Crisp Alert Crimson
+    public static let crimsonTrap = Color(red: 0.745, green: 0.071, blue: 0.235)   // #BE123C
+    public static let crimsonSoft = Color(red: 0.996, green: 0.949, blue: 0.949)   // #FEF2F2
+    public static let amber = Color(red: 0.851, green: 0.467, blue: 0.024)         // #D97706 Clean Amber Warning
+    public static let amberGold = Color(red: 0.706, green: 0.325, blue: 0.035)     // #B45309
+    public static let amberSoft = Color(red: 1.000, green: 0.984, blue: 0.922)     // #FFFBEB
+    public static let royalBlue = Color(red: 0.114, green: 0.306, blue: 0.847)     // #1D4ED8
+    public static let royalSoft = Color(red: 0.937, green: 0.965, blue: 1.000)     // #EFF6FF
+    public static let purpleJudicial = Color(red: 0.427, green: 0.157, blue: 0.851)// #6D28D9
+    public static let purpleSoft = Color(red: 0.961, green: 0.953, blue: 1.000)    // #F5F3FF
+    public static let borderSubtle = Color(red: 0.867, green: 0.898, blue: 0.941)  // #DDE5F0 Clean Hairline Divider
 }
 
 public enum MDEsqHaptics {

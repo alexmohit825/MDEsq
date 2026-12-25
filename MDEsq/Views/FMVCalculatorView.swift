@@ -28,8 +28,7 @@ struct FMVCalculatorView: View {
                 MDEsqTheme.obsidian.ignoresSafeArea()
 
                 ScrollView {
-                    VStack(alignment: .leading, spacing: 20) {
-                        headerBanner
+                    VStack(alignment: .leading, spacing: 14) {
                         specialtySelectorCard
                         swiftChartsDistributionCard
                         interactiveSlidersCard
@@ -37,8 +36,8 @@ struct FMVCalculatorView: View {
                         executiveVerdictCard
                     }
                     .padding(.horizontal, 16)
-                    .padding(.top, 12)
-                    .padding(.bottom, 110)
+                    .padding(.top, 10)
+                    .padding(.bottom, 28)
                 }
 
                 if let toast = viewModel.copiedToast {
@@ -47,7 +46,7 @@ struct FMVCalculatorView: View {
                         Text(toast)
                             .font(.caption.weight(.bold))
                     }
-                    .foregroundStyle(MDEsqTheme.obsidian)
+                    .foregroundStyle(Color.white)
                     .padding(.horizontal, 16)
                     .padding(.vertical, 10)
                     .background(MDEsqTheme.gold)
@@ -55,23 +54,9 @@ struct FMVCalculatorView: View {
                     .padding(.bottom, 16)
                 }
             }
-            .navigationTitle("FMV & Stark Law Auditor")
+            .navigationTitle("FMV & Stark Law")
             .navigationBarTitleDisplayMode(.inline)
-            .toolbar {
-                ToolbarItem(placement: .topBarTrailing) {
-                    ShareLink(
-                        item: viewModel.generateFMVNegotiationBrief(),
-                        subject: Text("FMV & Stark Law Compensation Brief — \(viewModel.selectedSpecialty.name)")
-                    ) {
-                        HStack(spacing: 4) {
-                            Image(systemName: "square.and.arrow.up")
-                            Text("Export")
-                                .font(.caption.weight(.semibold))
-                        }
-                        .foregroundStyle(MDEsqTheme.gold)
-                    }
-                }
-            }
+            .mdesqGlobalToolbar()
         }
     }
 
@@ -453,7 +438,7 @@ struct FMVCalculatorView: View {
                     .frame(maxWidth: .infinity)
                     .padding(.vertical, 12)
                     .background(MDEsqTheme.gold)
-                    .foregroundStyle(MDEsqTheme.obsidian)
+                    .foregroundStyle(Color.white)
                     .clipShape(RoundedRectangle(cornerRadius: 10))
             }
         }

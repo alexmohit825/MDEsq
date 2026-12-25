@@ -24,6 +24,10 @@
     <true/>
     <key>ITSAppUsesNonExemptEncryption</key>
     <false/>
+    <key>UIUserInterfaceStyle</key>
+    <string>Light</string>
+    <key>UILaunchScreen</key>
+    <dict/>
     <key>NSCameraUsageDescription</key>
     <string>MDEsq uses the camera for on-device OCR scanning of printed physician employment contracts and hospital policies.</string>
     <key>NSMicrophoneUsageDescription</key>

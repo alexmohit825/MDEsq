@@ -67,7 +67,7 @@ struct PeerReviewView: View {
                 MDEsqTheme.obsidian.ignoresSafeArea()
 
                 ScrollView {
-                    VStack(alignment: .leading, spacing: 20) {
+                    VStack(alignment: .leading, spacing: 14) {
                         arenaPickerCard
 
                         if selectedArena == .hospitalHCQIA {
@@ -77,7 +77,6 @@ struct PeerReviewView: View {
                             suspensionPhasesCard
                             npdbMatrixCard
                         } else {
-                            wmcExecutiveBannerCard
                             wmcFivePhasesCard
                             wmcCardinalRulesCard
                             wmcPhraseDisrupterCard
@@ -85,8 +84,8 @@ struct PeerReviewView: View {
                         }
                     }
                     .padding(.horizontal, 16)
-                    .padding(.top, 12)
-                    .padding(.bottom, 110)
+                    .padding(.top, 10)
+                    .padding(.bottom, 28)
                 }
 
                 if let toast = copiedToast {
@@ -95,7 +94,7 @@ struct PeerReviewView: View {
                         Text(toast)
                             .font(.caption.weight(.bold))
                     }
-                    .foregroundStyle(MDEsqTheme.obsidian)
+                    .foregroundStyle(Color.white)
                     .padding(.horizontal, 16)
                     .padding(.vertical, 10)
                     .background(MDEsqTheme.gold)
@@ -103,8 +102,9 @@ struct PeerReviewView: View {
                     .padding(.bottom, 16)
                 }
             }
-            .navigationTitle("Peer Review & WMC Shield")
+            .navigationTitle("Peer Review & WMC")
             .navigationBarTitleDisplayMode(.inline)
+            .mdesqGlobalToolbar()
         }
     }
 
@@ -338,7 +338,7 @@ struct PeerReviewView: View {
                             .padding(.horizontal, 8)
                             .padding(.vertical, 3)
                             .background(MDEsqTheme.gold)
-                            .foregroundStyle(MDEsqTheme.obsidian)
+                            .foregroundStyle(Color.white)
                             .clipShape(RoundedRectangle(cornerRadius: 5))
                         Text(phase.urgencyLevel)
                             .font(.system(size: 10, weight: .bold, design: .monospaced))
@@ -352,10 +352,10 @@ struct PeerReviewView: View {
                         .foregroundStyle(MDEsqTheme.parchment.opacity(0.9))
                     Text(phase.mandatoryAction)
                         .font(.system(size: 12.5, design: .serif))
-                        .foregroundStyle(MDEsqTheme.goldLight)
+                        .foregroundStyle(MDEsqTheme.ivory)
                         .padding(10)
                         .frame(maxWidth: .infinity, alignment: .leading)
-                        .background(MDEsqTheme.obsidian.opacity(0.6))
+                        .background(MDEsqTheme.royalSoft)
                         .clipShape(RoundedRectangle(cornerRadius: 8))
                 }
                 .padding(12)
@@ -439,7 +439,7 @@ struct PeerReviewView: View {
                             .padding(.horizontal, 8)
                             .padding(.vertical, 3)
                             .background(MDEsqTheme.gold)
-                            .foregroundStyle(MDEsqTheme.obsidian)
+                            .foregroundStyle(Color.white)
                             .clipShape(RoundedRectangle(cornerRadius: 4))
                         Text(phase.timeline)
                             .font(.system(size: 11, weight: .semibold, design: .monospaced))

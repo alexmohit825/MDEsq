@@ -9,19 +9,18 @@ struct PrecedentFinderView: View {
                 MDEsqTheme.obsidian.ignoresSafeArea()
 
                 ScrollView {
-                    VStack(alignment: .leading, spacing: 18) {
-                        headerCard
+                    VStack(alignment: .leading, spacing: 14) {
                         searchAndDictationCard
-                        presetPillsBar
                         jurisdictionFilterBar
+                        presetPillsBar
                         if let aiBrief = viewModel.aiCaseSynthesis {
                             aiSynthesisCard(brief: aiBrief)
                         }
                         precedentsListSection
                     }
                     .padding(.horizontal, 16)
-                    .padding(.top, 12)
-                    .padding(.bottom, 110)
+                    .padding(.top, 10)
+                    .padding(.bottom, 28)
                 }
 
                 if let toast = viewModel.copiedToast {
@@ -30,7 +29,7 @@ struct PrecedentFinderView: View {
                         Text(toast)
                             .font(.caption.weight(.bold))
                     }
-                    .foregroundStyle(MDEsqTheme.obsidian)
+                    .foregroundStyle(Color.white)
                     .padding(.horizontal, 16)
                     .padding(.vertical, 10)
                     .background(MDEsqTheme.gold)
@@ -38,8 +37,9 @@ struct PrecedentFinderView: View {
                     .padding(.bottom, 16)
                 }
             }
-            .navigationTitle("Malpractice Precedents")
+            .navigationTitle("Case Precedents")
             .navigationBarTitleDisplayMode(.inline)
+            .mdesqGlobalToolbar()
         }
     }
 
@@ -137,7 +137,7 @@ struct PrecedentFinderView: View {
                     .frame(maxWidth: .infinity)
                     .padding(.vertical, 11)
                     .background(viewModel.searchQuery.trimmingCharacters(in: .whitespaces).isEmpty ? MDEsqTheme.navyElevated : MDEsqTheme.gold)
-                    .foregroundStyle(viewModel.searchQuery.trimmingCharacters(in: .whitespaces).isEmpty ? MDEsqTheme.slateMuted : MDEsqTheme.obsidian)
+                    .foregroundStyle(viewModel.searchQuery.trimmingCharacters(in: .whitespaces).isEmpty ? MDEsqTheme.slateMuted : Color.white)
                     .clipShape(RoundedRectangle(cornerRadius: 10))
                 }
                 .disabled(viewModel.searchQuery.trimmingCharacters(in: .whitespaces).isEmpty || viewModel.isSynthesizingAI)
@@ -192,8 +192,12 @@ struct PrecedentFinderView: View {
                         .frame(maxWidth: .infinity)
                         .padding(.vertical, 8)
                         .background(isSelected ? MDEsqTheme.gold : MDEsqTheme.navyCard)
-                        .foregroundStyle(isSelected ? MDEsqTheme.obsidian : MDEsqTheme.slateMuted)
+                        .foregroundStyle(isSelected ? Color.white : MDEsqTheme.slateMuted)
                         .clipShape(RoundedRectangle(cornerRadius: 8))
+                        .overlay(
+                            RoundedRectangle(cornerRadius: 8)
+                                .stroke(isSelected ? MDEsqTheme.gold : MDEsqTheme.borderSubtle, lineWidth: 1)
+                        )
                 }
             }
         }
@@ -268,7 +272,7 @@ private struct PrecedentFolioCard: View {
                     .padding(.horizontal, 8)
                     .padding(.vertical, 3)
                     .background(MDEsqTheme.gold)
-                    .foregroundStyle(MDEsqTheme.obsidian)
+                    .foregroundStyle(Color.white)
                     .clipShape(RoundedRectangle(cornerRadius: 6))
 
                 Text(p.statutoryRef)

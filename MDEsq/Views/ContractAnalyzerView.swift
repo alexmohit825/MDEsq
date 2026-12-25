@@ -82,7 +82,7 @@ struct ContractAnalyzerView: View {
                     .font(.system(size: 11, weight: .bold, design: .monospaced))
                     .foregroundStyle(MDEsqTheme.gold)
                 Spacer()
-                Text("PDFKit + AI Edge")
+                Text("PDFKit + Vision OCR")
                     .font(.system(size: 10, weight: .semibold, design: .monospaced))
                     .padding(.horizontal, 8)
                     .padding(.vertical, 3)
@@ -599,14 +599,14 @@ private struct ClauseRedlineCard: View {
             if let customAI = customAIRewrite {
                 VStack(alignment: .leading, spacing: 6) {
                     HStack {
-                        Label("AI EDGE BESPOKE RIDER FOR THIS EXACT CLAUSE", systemImage: "sparkles")
+                        Label("CUSTOM REDLINE RIDER FOR THIS EXACT CLAUSE", systemImage: "doc.text.fill")
                             .font(.system(size: 10, weight: .bold, design: .monospaced))
                             .foregroundStyle(MDEsqTheme.goldLight)
                         Spacer()
                         Button {
                             onCopyRedline(customAI)
                         } label: {
-                            Text("Copy AI Rider")
+                            Text("Copy Custom Rider")
                                 .font(.caption2.weight(.bold))
                                 .foregroundStyle(MDEsqTheme.gold)
                         }
@@ -631,11 +631,11 @@ private struct ClauseRedlineCard: View {
                             ProgressView()
                                 .tint(MDEsqTheme.gold)
                                 .scaleEffect(0.8)
-                            Text("Synthesizing Custom Rider via Edge AI…")
+                            Text("Drafting Custom Redline Rider…")
                                 .font(.caption.weight(.semibold))
                         } else {
-                            Image(systemName: "sparkles")
-                            Text("Generate Custom AI Rider Tailored to This Exact Excerpt")
+                            Image(systemName: "pencil.and.outline")
+                            Text("Draft Custom Redline Rider for This Excerpt")
                                 .font(.caption.weight(.semibold))
                         }
                     }

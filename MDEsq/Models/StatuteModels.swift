@@ -158,7 +158,7 @@ public actor MDEsqEdgeAIClient {
                 if http.statusCode == 200,
                    let json = try? JSONSerialization.jsonObject(with: data) as? [String: Any],
                    let reply = json["response"] as? String, !reply.isEmpty {
-                    return EdgeAIResponse(text: reply, isOfflineFallback: false, statusNote: "Live Edge AI (\(jurisdiction))")
+                    return EdgeAIResponse(text: reply, isOfflineFallback: false, statusNote: "Ask Esq Live (\(jurisdiction))")
                 } else {
                     return EdgeAIResponse(
                         text: deterministicFallback(for: sanitized, jurisdiction: jurisdiction),
@@ -184,7 +184,7 @@ public actor MDEsqEdgeAIClient {
     public func askCopilot(prompt: String, systemContext: String? = nil, jurisdiction: String = "WA") async -> String {
         let result = await askCopilotDetailed(prompt: prompt, systemContext: systemContext, jurisdiction: jurisdiction)
         if result.isOfflineFallback {
-            return "[OFFLINE STATUTORY FALLBACK — LIVE AI UNREACHABLE]\n\n" + result.text
+            return "[OFFLINE STATUTORY FALLBACK — NETWORK UNAVAILABLE]\n\n" + result.text
         }
         return result.text
     }

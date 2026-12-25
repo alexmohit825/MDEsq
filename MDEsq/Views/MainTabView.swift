@@ -40,18 +40,18 @@ struct MDEsqGlobalToolbarModifier: ViewModifier {
                     coordinator.showAICopilotSheet = true
                 } label: {
                     HStack(spacing: 4) {
-                        Image(systemName: "sparkles")
+                        Image(systemName: "scale.3d")
                             .font(.system(size: 11, weight: .bold))
-                        Text("AI")
-                            .font(.system(size: 12, weight: .bold))
+                        Text("Ask Esq")
+                            .font(.system(size: 11.5, weight: .bold))
                     }
-                    .padding(.horizontal, 9)
+                    .padding(.horizontal, 10)
                     .padding(.vertical, 5)
-                    .background(MDEsqTheme.gold)
+                    .background(MDEsqTheme.slateInk)
                     .foregroundStyle(Color.white)
                     .clipShape(Capsule())
                 }
-                .accessibilityLabel("AI Legal Copilot")
+                .accessibilityLabel("Ask Esq Statutory Desk")
 
                 Button {
                     MDEsqHaptics.selection()
@@ -389,7 +389,7 @@ private struct AILegalCopilotSheetView: View {
     @State private var conversationHistory: [CopilotMessageItem] = [
         CopilotMessageItem(
             role: "assistant",
-            text: "MD Esq. Multi-Turn Legal Copilot online. Ask any question regarding Washington non-competes (RCW 49.62 & ESHB 1155), physician invention rights (RCW 49.44.140), WMC Letters of Cooperation, HCQIA 30-day suspensions, or Stark Law FMV safe harbors. On-device PHI scrubbing is active.",
+            text: "Ask Esq statutory reference desk online. Ask any question regarding Washington non-competes (RCW 49.62 & ESHB 1155), physician invention rights (RCW 49.44.140), WMC Letters of Cooperation, HCQIA 30-day suspensions, or Stark Law FMV safe harbors. On-device PHI scrubbing is active.",
             phiRedacted: 0,
             isOfflineFallback: false,
             statusNote: "Ready • Multi-Turn Context Enabled"
@@ -415,7 +415,7 @@ private struct AILegalCopilotSheetView: View {
                     HStack(spacing: 8) {
                         Image(systemName: "lock.shield.fill")
                             .foregroundStyle(MDEsqTheme.emerald)
-                        Text("On-Device PHI Scrubber • Multi-Turn Edge AI")
+                        Text("On-Device PHI Scrubber • Zero-Knowledge Statutory Desk")
                             .font(.system(size: 10.5, weight: .bold, design: .monospaced))
                             .foregroundStyle(MDEsqTheme.emerald)
                         Spacer()
@@ -475,7 +475,7 @@ private struct AILegalCopilotSheetView: View {
                             ForEach(conversationHistory) { msg in
                                 VStack(alignment: .leading, spacing: 6) {
                                     HStack {
-                                        Text(msg.role == "user" ? "PHYSICIAN INQUIRY" : (msg.isOfflineFallback ? "OFFLINE STATUTORY FALLBACK" : "MD ESQ. LIVE COPILOT"))
+                                        Text(msg.role == "user" ? "PHYSICIAN INQUIRY" : (msg.isOfflineFallback ? "OFFLINE STATUTORY FALLBACK" : "ASK ESQ • STATUTORY BRIEF"))
                                             .font(.system(size: 9.5, weight: .bold, design: .monospaced))
                                             .foregroundStyle(msg.role == "user" ? MDEsqTheme.slateMuted : (msg.isOfflineFallback ? MDEsqTheme.amber : MDEsqTheme.gold))
                                         if msg.phiRedacted > 0 {
@@ -548,7 +548,7 @@ private struct AILegalCopilotSheetView: View {
                     .background(MDEsqTheme.navyCard)
                 }
             }
-            .navigationTitle("AI Legal Counsel")
+            .navigationTitle("Ask Esq")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .topBarLeading) {

@@ -129,8 +129,8 @@ struct PrecedentFinderView: View {
                             Text("Synthesizing Custom Defense Strategy & EMR Note…")
                                 .font(.caption.weight(.bold))
                         } else {
-                            Image(systemName: "sparkles")
-                            Text("Synthesize Custom AI Defense Brief & EMR SmartPhrase")
+                            Image(systemName: "doc.text.magnifyingglass")
+                            Text("Draft Custom Defense Brief & EMR SmartPhrase")
                                 .font(.caption.weight(.bold))
                         }
                     }
@@ -207,8 +207,8 @@ struct PrecedentFinderView: View {
         VStack(alignment: .leading, spacing: 10) {
             HStack {
                 Label(
-                    viewModel.aiIsOfflineFallback ? "OFFLINE STATUTORY FALLBACK (AI UNREACHABLE)" : "AI EDGE CUSTOM CASE DEFENSE & CHARTING FORMULA",
-                    systemImage: viewModel.aiIsOfflineFallback ? "wifi.slash" : "sparkles"
+                    viewModel.aiIsOfflineFallback ? "OFFLINE STATUTORY FALLBACK (NETWORK UNAVAILABLE)" : "ASK ESQ • CUSTOM CASE DEFENSE & CHARTING FORMULA",
+                    systemImage: viewModel.aiIsOfflineFallback ? "wifi.slash" : "scale.3d"
                 )
                     .font(.system(size: 10, weight: .bold, design: .monospaced))
                     .foregroundStyle(viewModel.aiIsOfflineFallback ? MDEsqTheme.amber : MDEsqTheme.gold)
@@ -216,7 +216,7 @@ struct PrecedentFinderView: View {
                 Button {
                     UIPasteboard.general.string = brief
                     MDEsqHaptics.success()
-                    viewModel.showCopiedToast("Copied AI Defense Brief")
+                    viewModel.showCopiedToast("Copied Defense Brief")
                 } label: {
                     Label("Copy", systemImage: "doc.on.doc")
                         .font(.caption2.weight(.bold))

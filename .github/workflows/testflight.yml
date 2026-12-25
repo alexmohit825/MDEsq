@@ -2,15 +2,16 @@ name: Deploy MDEsq Native iOS to TestFlight
 
 on:
   workflow_dispatch:
-  # Push trigger held until other apps get approval per Dr. Mohit's directive
-  # push:
-  #   branches:
-  #     - main
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
 
 jobs:
   build-and-deploy:
-    name: Build & Deliver to TestFlight
+    name: Build, Verify & Upload MDEsq to TestFlight
     runs-on: macos-15
+    timeout-minutes: 30
 
     env:
       BUNDLE_ID: "com.dramohit.mdesq"
@@ -23,70 +24,77 @@ jobs:
       - name: Checkout Repository
         uses: actions/checkout@v4
 
-      - name: Select Latest Xcode 16
-        run: sudo xcode-select -s /Applications/Xcode_16.0.app
-
-      - name: Setup App Store Connect API Key
+      - name: Select Default Xcode (macOS 15 Runner)
         run: |
-          mkdir -p ~/.appstoreconnect/private_keys
-          echo "${{ secrets.APP_STORE_CONNECT_PRIVATE_KEY }}" > ~/.appstoreconnect/private_keys/AuthKey_38F6WA87DU.p8
-          chmod 600 ~/.appstoreconnect/private_keys/AuthKey_38F6WA87DU.p8
+          sudo xcode-select -s /Applications/Xcode.app
+          xcodebuild -version
+          swift --version
+
+      - name: Run Automated Swift Unit Tests
+        run: |
+          mkdir -p build/tests
+          swiftc \
+            MDEsq/Models/ContractModels.swift \
+            MDEsq/Models/PrecedentModels.swift \
+            MDEsq/Models/PeerReviewModels.swift \
+            MDEsq/Models/SpecialtyModels.swift \
+            MDEsq/Models/DepositionModels.swift \
+            Tests/MDEsqUnitTests.swift \
+            -o build/tests/mdesq_tests
+          ./build/tests/mdesq_tests
 
       - name: Dynamic Build Number Injection
         run: |
-          xcrun agvtool new-version -all ${{ github.run_number }}
+          BUILD_NUM=$(( ${{ github.run_number }} + 20 ))
+          echo "Setting build version to $BUILD_NUM"
+          xcrun agvtool new-version -all $BUILD_NUM
           xcrun agvtool new-marketing-version "1.0.0"
 
-      - name: Build Archive
+      - name: Configure App Store Connect API Key
+        env:
+          APP_STORE_CONNECT_PRIVATE_KEY: ${{ secrets.APP_STORE_CONNECT_PRIVATE_KEY }}
         run: |
+          mkdir -p ~/.appstoreconnect/private_keys
+          printf "%s\n" "$APP_STORE_CONNECT_PRIVATE_KEY" > ~/.appstoreconnect/private_keys/AuthKey_38F6WA87DU.p8
+          chmod 600 ~/.appstoreconnect/private_keys/AuthKey_38F6WA87DU.p8
+
+      - name: Archive, Sign & Upload to App Store Connect (TestFlight)
+        run: |
+          mkdir -p build/archive build/output
           xcodebuild archive \
             -project MDEsq.xcodeproj \
             -scheme MDEsq \
-            -destination "generic/platform=iOS" \
-            -archivePath build/MDEsq.xcarchive \
-            -allowProvisioningUpdates \
-            -authenticationKeyPath ~/.appstoreconnect/private_keys/AuthKey_38F6WA87DU.p8 \
-            -authenticationKeyID ${{ env.APPLE_KEY_ID }} \
-            -authenticationKeyIssuerID ${{ env.APPLE_ISSUER_ID }} \
-            CODE_SIGN_STYLE=Automatic \
-            DEVELOPMENT_TEAM=${{ env.APPLE_TEAM_ID }}
+            -destination 'generic/platform=iOS' \
+            -configuration Release \
+            -archivePath build/archive/MDEsq.xcarchive \
+            CODE_SIGNING_ALLOWED=NO \
+            CODE_SIGNING_REQUIRED=NO \
+            ASSETCATALOG_COMPILER_GENERATE_ASSET_SYMBOLS=NO \
+            ASSETCATALOG_COMPILER_INCLUDE_ALL_APPICON_ASSETS=YES
 
-      - name: Export IPA
-        run: |
-          cat <<EOF > exportOptions.plist
+          cat > build/archive_entitlements.plist << 'EOF'
           <?xml version="1.0" encoding="UTF-8"?>
           <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
           <plist version="1.0">
           <dict>
-              <key>method</key>
-              <string>app-store</string>
-              <key>teamID</key>
-              <string>${{ env.APPLE_TEAM_ID }}</string>
-              <key>destination</key>
-              <string>export</string>
-              <key>signingStyle</key>
-              <string>automatic</string>
-              <key>stripSwiftSymbols</key>
-              <true/>
-              <key>uploadSymbols</key>
-              <true/>
+              <key>application-identifier</key>
+              <string>523MJL63MC.com.dramohit.mdesq</string>
+              <key>com.apple.developer.team-identifier</key>
+              <string>523MJL63MC</string>
           </dict>
           </plist>
           EOF
 
-          xcodebuild -exportArchive \
-            -archivePath build/MDEsq.xcarchive \
-            -exportOptionsPlist exportOptions.plist \
-            -exportPath build/IPA \
-            -allowProvisioningUpdates \
-            -authenticationKeyPath ~/.appstoreconnect/private_keys/AuthKey_38F6WA87DU.p8 \
-            -authenticationKeyID ${{ env.APPLE_KEY_ID }} \
-            -authenticationKeyIssuerID ${{ env.APPLE_ISSUER_ID }}
+          codesign --force --sign - --entitlements build/archive_entitlements.plist build/archive/MDEsq.xcarchive/Products/Applications/MDEsq.app
+          codesign -d --entitlements :- build/archive/MDEsq.xcarchive/Products/Applications/MDEsq.app
 
-      - name: Upload IPA to TestFlight
-        run: |
-          xcrun altool --upload-app \
-            --type ios \
-            --file build/IPA/MDEsq.ipa \
-            --apiKey ${{ env.APPLE_KEY_ID }} \
-            --apiIssuer ${{ env.APPLE_ISSUER_ID }}
+          xcodebuild -exportArchive \
+            -archivePath build/archive/MDEsq.xcarchive \
+            -exportOptionsPlist ExportOptions.plist \
+            -exportPath build/output \
+            -allowProvisioningUpdates \
+            -authenticationKeyID ${{ env.APPLE_KEY_ID }} \
+            -authenticationKeyIssuerID ${{ env.APPLE_ISSUER_ID }} \
+            -authenticationKeyPath ~/.appstoreconnect/private_keys/AuthKey_38F6WA87DU.p8
+
+          echo "Uploaded MDEsq Build to App Store Connect TestFlight successfully!"

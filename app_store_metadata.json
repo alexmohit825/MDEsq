@@ -1,23 +1,32 @@
 {
-  "app_name": "MDEsq: Physician Legal Defense",
-  "subtitle": "Contract, Peer Review & Court",
-  "bundle_id": "com.dramohit.mdesq",
-  "sku": "MDESQ2026",
-  "primary_category": "MEDICAL",
-  "secondary_category": "REFERENCE",
-  "default_language": "en-US",
-  "pricing_tier": "Tier 2 ($1.99)",
-  "copyright": "2026 A. Alex Mohit",
-  "description": "THE ONLY MEDICOLEGAL SURVIVAL & RIGHTS DEFENSE SUITE BUILT BY A SURGEON EXCLUSIVELY FOR PHYSICIANS.\n\nEvery day, physicians and surgeons face high-stakes legal, contractual, and administrative traps—predatory hospital employment agreements, 100% malpractice tail liabilities, weaponized 'sham' peer reviews, 14-day medical board investigation letters, and 'Reptile Theory' deposition ambushes. Until now, no application existed to arm physicians with the exact statutes, verified appellate precedents, and verbatim legal counter-scripts needed to protect their licenses, livelihoods, and intellectual property.\n\nMDEsq unites clinical medicine and healthcare law in a crisp Sunlit Editorial Folio interface (with instant 1-tap Midnight mode toggle).\n\n6 PILLARS OF PHYSICIAN LEGAL DEFENSE:\n\n1. FIRST-HOUR CRISIS TRIAGE (911 PLAYBOOKS):\n• Rapid 2x3 emergency triage selector delivering 60-minute survival protocols for acute legal ambushes: Friday 4:30 PM CMO summary suspension meetings, unexpected intraoperative catastrophes (RCW 5.64.010 Apology Shield), malpractice summons service, non-party 'fact witness' deposition traps, coerced 'Fitness for Duty' referrals, and hospital seizure of physician inventions.\n\n2. HOSPITAL CONTRACT REDLINE AUDITOR (PDFKit + Camera Vision OCR + PDF Dossier Export):\n• Import any hospital employment PDF or scan printed paper contracts with the iPhone camera (on-device Vision OCR) to flag 9 predatory clause categories with negation-aware safe-harbor logic: geographic non-competes (RCW 49.62 & ESHB 1155), 100% tail insurance obligations, physician indemnification of the hospital, unilateral handbook amendments, uncompensated ED call, retroactive wRVU clawbacks, and unlawful hospital seizure of physician inventions/apps (RCW 49.44.140).\n• Export formatted multi-page PDF Redline Dossiers ready to email directly to legal counsel.\n\n3. VERIFIED MALPRACTICE PRECEDENT & DEFENSIVE CHARTING ENGINE:\n• Multi-jurisdiction appellate caselaw matcher (WA, OR, CA, NY & U.S. Supreme Court) linking clinical complications (dural tear, delayed stroke, retained foreign body, informed refusal, sham peer review antitrust under Patrick v. Burget) to verified landmark holdings (Watson v. Hockett, Fergen v. Sestero, WPI 105.08, RCW 7.70.040) and copy-ready operative/EMR SmartPhrases.\n\n4. SHAM PEER REVIEW (HCQIA) & MEDICAL COMMISSION SHIELD:\n• Interactive 30-Day NPDB Summary Suspension Cliff Calculator (45 C.F.R. § 60.12), persistent 10-Factor Sham Peer Review Detector (42 U.S.C. § 11112), and 14-Day WMC Letter of Cooperation & STID defense strategies with clear NPDB and public-record badges.\n\n5. DEPOSITION MASTERCLASS & 5-SECOND HAPTIC METRONOME:\n• Interactive 6-scenario cross-examination simulator training physicians to defeat Reptile Theory 'Safety Rule' traps, ER 803(18) 'Authoritative Textbook' ambushes, and Epic/EMR audit-log telemetry traps, paired with a 1 Hz tactile 5-second pause cadence trainer.\n\n6. STARK LAW & FAIR MARKET VALUE (FMV) CALCULATOR:\n• Native Swift Charts percentile distribution across 13 surgical and medical subspecialties, modeling base salary, wRVU productivity bonuses, $/wRVU conversion factors, unassigned trauma/ED call stipends, and 90th-percentile Stark Law (42 U.S.C. § 1395nn) compliance.\n\nZERO-KNOWLEDGE PRIVACY:\n• 100% on-device regex PHI/PII scrubber strips MRNs, dates, and identifiers before any multi-turn cloud AI query.",
-  "keywords": "md,esq,doctor,surgeon,malpractice,noncompete,deposition,wrvu,stark,hcqia,npdb,bylaws,redline,tail",
-  "support_url": "https://github.com/alexmohit825/MDEsq",
-  "marketing_url": "https://mdesq.mohalex.workers.dev",
-  "privacy_policy_url": "https://github.com/alexmohit825/MDEsq/blob/main/PRIVACY.md",
-  "review_contact": {
-    "first_name": "Alex",
-    "last_name": "Mohit",
-    "email": "mohalex@gmail.com",
-    "phone": "+12066503283"
+  "app_identity": {
+    "app_name": "MDEsq: Physician Legal Defense",
+    "bundle_id": "com.dramohit.mdesq",
+    "sku": "MDESQ2026",
+    "default_language": "en-US"
   },
-  "review_notes": "MDEsq is a physician medicolegal reference, contract redline auditor, and deposition training suite engineered specifically for licensed physicians and surgeons. No login or test account is required. All 6 modules (Contract PDF/Camera OCR Auditor, Verified Precedent Matcher, Peer Review/WMC Shield, Deposition Simulator, FMV Calculator, and First-Hour Crisis Triage) operate immediately on launch."
+  "general_information": {
+    "subtitle": "Contracts, Peer Review & Court",
+    "primary_category": "MEDICAL",
+    "secondary_category": "REFERENCE",
+    "pricing_tier": "Tier 2 ($1.99)",
+    "privacy_policy_url": "https://github.com/alexmohit825/MDEsq/blob/main/PRIVACY.md"
+  },
+  "version_metadata": {
+    "version": "1.0.0",
+    "copyright": "2026 A. Alex Mohit",
+    "promotional_text": "The only medicolegal defense suite built by a surgeon for physicians: camera OCR contract redlining, 30-day NPDB cliff tracker, Stark FMV & deposition drills.",
+    "keywords": "md,esq,doctor,surgeon,malpractice,noncompete,deposition,wrvu,stark,hcqia,npdb,bylaws,redline,tail",
+    "support_url": "https://github.com/alexmohit825/MDEsq",
+    "marketing_url": "https://mdesq.mohalex.workers.dev",
+    "description": "THE ONLY MEDICOLEGAL SURVIVAL & RIGHTS DEFENSE SUITE BUILT BY A SURGEON EXCLUSIVELY FOR PHYSICIANS.\n\nEvery day, physicians, surgeons, and graduating fellows confront high-stakes legal, contractual, and administrative traps—predatory hospital employment agreements, 100% malpractice tail liabilities, weaponized 'sham' peer reviews, 14-day medical board investigation letters, and 'Reptile Theory' deposition ambushes. Until now, no native app existed to arm physicians with the exact federal statutes, verified appellate precedents, and verbatim counter-scripts needed to protect their licenses, livelihoods, and intellectual property.\n\nBuilt nationwide around Federal HCQIA, NPDB, EMTALA, and Stark Law frameworks—with deep state-law modules for Washington, Oregon, California, and New York—MDEsq delivers 6 essential pillars of physician defense:\n\n1. HOSPITAL CONTRACT REDLINE AUDITOR (PDFKit + Camera Vision OCR + PDF Dossier Export):\n• Import any hospital or private-equity employment PDF—or scan printed paper contracts directly with your iPhone camera via on-device Vision OCR—to flag 9 predatory clause traps with negation-aware accuracy: geographic non-competes, 100% tail insurance obligations, one-sided physician indemnification, unilateral handbook amendments, uncompensated emergency call, retroactive wRVU clawbacks, patient continuity gag clauses, and hospital seizure of physician inventions/apps.\n• Exports a formatted multi-page PDF Redline Dossier with replacement language and CMO negotiation scripts ready for legal counsel.\n\n2. FIRST-HOUR CRISIS 911 TRIAGE PLAYBOOKS:\n• Rapid 2x3 emergency selector delivering 60-minute survival protocols for acute legal ambushes: Friday 4:30 PM CMO summary suspension meetings, unexpected intraoperative catastrophes, malpractice summons service, non-party 'fact witness' subpoenas, coerced 'Fitness for Duty' referrals, and hospital IP confiscation.\n\n3. STARK LAW & FAIR MARKET VALUE (FMV) CALCULATOR:\n• Interactive Swift Charts percentile modeling across 13 surgical and medical subspecialties, calculating base salary, projected wRVU productivity bonuses, $/wRVU conversion factors, unassigned ED/trauma call stipends, and Federal Stark Law (42 U.S.C. § 1395nn) P90 compliance.\n\n4. SHAM PEER REVIEW (HCQIA) & STATE BOARD SHIELD:\n• Interactive 30-Day NPDB Summary Suspension Cliff Calculator (45 C.F.R. § 60.12), persistent 10-Factor Sham Peer Review Detector (42 U.S.C. § 11112), NPDB Reportability Truth Matrix, and medical commission investigation protocols with explicit NPDB and public-record indicators.\n\n5. DEPOSITION MASTERCLASS & 5-SECOND HAPTIC METRONOME:\n• Interactive 6-scenario cross-examination simulator training physicians to defeat Reptile Theory 'Safety Rule' traps, ER 803(18) 'Authoritative Textbook' ambushes, and Epic/EMR audit-log traps, paired with a 1 Hz tactile 5-second pause cadence trainer.\n\n6. VERIFIED APPELLATE PRECEDENT & DEFENSIVE CHARTING ENGINE:\n• Multi-jurisdiction caselaw matcher (U.S. Supreme Court, WA, OR, CA, NY) linking surgical complications and clinical dilemmas to verified landmark holdings (Watson v. Hockett, Fergen v. Sestero, Patrick v. Burget, Cobbs v. Grant, Kambat v. St. Francis) and copy-ready operative/EMR SmartPhrases.\n\nZERO-KNOWLEDGE PRIVACY:\n• On-device regex PHI/PII scrubber strips MRNs, SSNs, dates, and identifiers before any optional multi-turn cloud AI counsel query.\n\nEducational Reference Notice: MDEsq provides statutory legal intelligence and reference frameworks for licensed physicians and does not establish an attorney-client relationship."
+  },
+  "app_review_information": {
+    "contact_first_name": "Alex",
+    "contact_last_name": "Mohit",
+    "contact_email": "mohalex@gmail.com",
+    "contact_phone": "+12066503283",
+    "sign_in_required": false,
+    "review_notes": "MDEsq is an educational medicolegal reference, contract redline auditor, and deposition training suite built specifically for licensed physicians and surgeons. No login or test account is required. All 6 modules (Contract PDF/Camera OCR Auditor, Verified Precedent Matcher, Peer Review/WMC Shield, Deposition Simulator, FMV Calculator, and First-Hour Crisis 911) work immediately on launch. All core features execute on-device; optional AI Counsel routes through a zero-key Cloudflare Edge proxy with on-device PHI scrubbing."
+  }
 }

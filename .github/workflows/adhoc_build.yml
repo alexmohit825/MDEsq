@@ -43,6 +43,7 @@ jobs:
             MDEsq/Models/PeerReviewModels.swift \
             MDEsq/Models/SpecialtyModels.swift \
             MDEsq/Models/DepositionModels.swift \
+            MDEsq/Models/RegulatoryModels.swift \
             Tests/MDEsqUnitTests.swift \
             -o build/tests/mdesq_tests
           ./build/tests/mdesq_tests

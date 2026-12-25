@@ -622,3 +622,126 @@ struct JurisdictionCourtSealView: View {
         }
     }
 }
+
+// MARK: - 10. Regulatory Tab: No Surprises Act (NSA) 30-Bus-Day + 4-Day IDR Runway
+
+struct NSAIDRTimelineRunwayView: View {
+    let businessDaysRemainingOpenNeg: Int
+    let isExpired: Bool
+
+    private var elapsedBusinessDays: Int {
+        max(0, min(34, 30 - businessDaysRemainingOpenNeg))
+    }
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            HStack {
+                Text("FEDERAL NSA BUSINESS-DAY CLOCK (45 C.F.R. § 149.510)")
+                    .font(.system(size: 9.5, weight: .bold, design: .monospaced))
+                    .foregroundStyle(MDEsqTheme.gold)
+                Spacer()
+                Text(isExpired ? "WINDOW CLOSED" : "BUS. DAY \(min(30, elapsedBusinessDays)) OF 30")
+                    .font(.system(size: 9.5, weight: .black, design: .monospaced))
+                    .foregroundStyle(isExpired ? MDEsqTheme.crimson : (businessDaysRemainingOpenNeg <= 7 ? MDEsqTheme.amber : MDEsqTheme.emerald))
+            }
+
+            GeometryReader { geo in
+                let w = geo.size.width
+                let openNegWidth = w * (30.0 / 34.0)
+                let idrWidth = max(14, w - openNegWidth)
+                let pinRatio = CGFloat(min(34, max(0, elapsedBusinessDays))) / 34.0
+                let pinX = max(8, min(w - 8, w * pinRatio))
+
+                ZStack(alignment: .leading) {
+                    // 30-business-day Open Negotiation zone
+                    RoundedRectangle(cornerRadius: 6)
+                        .fill(MDEsqTheme.emerald.opacity(0.20))
+                        .frame(width: openNegWidth, height: 14)
+
+                    // Final 4-business-day Federal IDR Filing Cliff
+                    RoundedRectangle(cornerRadius: 6)
+                        .fill(MDEsqTheme.crimson.opacity(0.26))
+                        .frame(width: idrWidth, height: 14)
+                        .offset(x: openNegWidth)
+
+                    // Day 30 divider tick
+                    Rectangle()
+                        .fill(MDEsqTheme.crimson)
+                        .frame(width: 2, height: 22)
+                        .offset(x: openNegWidth - 1)
+
+                    // Live TODAY marker pin
+                    VStack(spacing: 1) {
+                        Circle()
+                            .fill(isExpired ? MDEsqTheme.crimson : MDEsqTheme.gold)
+                            .frame(width: 12, height: 12)
+                            .overlay(Circle().stroke(Color.white, lineWidth: 2))
+                    }
+                    .offset(x: pinX - 6)
+                }
+            }
+            .frame(height: 24)
+
+            HStack {
+                Text("Day 0 (EOB)")
+                    .font(.system(size: 9, weight: .semibold, design: .monospaced))
+                    .foregroundStyle(MDEsqTheme.slateMuted)
+                Spacer()
+                Text("Day 30 Open Neg Cutoff")
+                    .font(.system(size: 9, weight: .bold, design: .monospaced))
+                    .foregroundStyle(MDEsqTheme.amber)
+                Spacer()
+                Text("+4d IDR")
+                    .font(.system(size: 9, weight: .black, design: .monospaced))
+                    .foregroundStyle(MDEsqTheme.crimson)
+            }
+        }
+        .padding(12)
+        .background(MDEsqTheme.navyElevated)
+        .clipShape(RoundedRectangle(cornerRadius: 12))
+    }
+}
+
+// MARK: - 11. Regulatory Vault: Circular Expiration Countdown Ring
+
+struct CredentialCountdownRingView: View {
+    let daysRemaining: Int
+    let urgency: CredentialUrgency
+
+    private var ringColor: Color {
+        switch urgency {
+        case .expired, .critical: return MDEsqTheme.crimson
+        case .upcoming: return MDEsqTheme.amber
+        case .current: return MDEsqTheme.emerald
+        }
+    }
+
+    private var progress: CGFloat {
+        if daysRemaining <= 0 { return 1.0 }
+        let clamped = min(365.0, Double(daysRemaining))
+        return CGFloat(clamped / 365.0)
+    }
+
+    var body: some View {
+        ZStack {
+            Circle()
+                .stroke(MDEsqTheme.navyElevated, lineWidth: 5)
+                .frame(width: 48, height: 48)
+            Circle()
+                .trim(from: 0, to: progress)
+                .stroke(ringColor, style: StrokeStyle(lineWidth: 5, lineCap: .round))
+                .rotationEffect(.degrees(-90))
+                .frame(width: 48, height: 48)
+            VStack(spacing: 0) {
+                Text(daysRemaining < 0 ? "EXP" : "\(daysRemaining)")
+                    .font(.system(size: daysRemaining >= 100 ? 11 : 12, weight: .black, design: .monospaced))
+                    .foregroundStyle(ringColor)
+                if daysRemaining >= 0 {
+                    Text("DAYS")
+                        .font(.system(size: 7, weight: .bold, design: .monospaced))
+                        .foregroundStyle(MDEsqTheme.slateMuted)
+                }
+            }
+        }
+    }
+}

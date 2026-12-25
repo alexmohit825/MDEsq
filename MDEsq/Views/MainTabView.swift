@@ -130,9 +130,9 @@ struct MainTabView: View {
                 }
                 .tag(3)
 
-            FMVCalculatorView()
+            RegulatorySuiteView()
                 .tabItem {
-                    Label("FMV & Stark", systemImage: "chart.bar.xaxis")
+                    Label("Regulatory", systemImage: "building.columns.fill")
                 }
                 .tag(4)
         }
@@ -176,6 +176,8 @@ private struct CrisisPlaybookSheetView: View {
         case "crisis-fact-witness-subpoena": return "Fact Witness Subpoena"
         case "crisis-fitness-for-duty": return "Fitness-for-Duty Order"
         case "crisis-ip-invention-seizure": return "Hospital IP Seizure"
+        case "crisis-dea-form-104": return "DEA Form 104 Trap"
+        case "crisis-payer-p2p-nsa": return "Payer P2P & NSA IDR"
         default: return playbook.title
         }
     }
@@ -188,6 +190,8 @@ private struct CrisisPlaybookSheetView: View {
         case "crisis-fact-witness-subpoena": return "person.crop.circle.badge.exclamationmark"
         case "crisis-fitness-for-duty": return "brain.head.profile"
         case "crisis-ip-invention-seizure": return "cpu.fill"
+        case "crisis-dea-form-104": return "cross.vial.fill"
+        case "crisis-payer-p2p-nsa": return "dollarsign.arrow.circlepath"
         default: return "bolt.shield.fill"
         }
     }

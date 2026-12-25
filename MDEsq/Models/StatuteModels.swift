@@ -312,6 +312,38 @@ public struct CrisisPlaybookDatabase {
             ],
             verbatimScript: "\"Pursuant to Washington RCW 49.44.140, any software, educational platform, or device developed entirely on my personal time and personal equipment without Hospital resources remains my exclusive intellectual property and is excluded from Section [X].\"",
             statutoryAnchor: "Washington RCW 49.44.140 (Employee Inventions Statute)"
+        ),
+        CrisisPlaybook(
+            id: "crisis-dea-form-104",
+            badge: "SCENARIO 7 • FEDERAL DEA DIVERSION",
+            title: "DEA Diversion Investigator Arrives Unannounced (Form 104 Trap)",
+            icon: "cross.vial.fill",
+            urgencyWindow: "IMMEDIATE — DO NOT SIGN ANYTHING",
+            fatalTrap: "Signing DEA Form 104 ('Voluntary Surrender of Controlled Substances Privileges') on the spot because an investigator says 'it will keep things simple.' Voluntary surrender permanently waives your administrative hearing rights and triggers an automatic cascade to your State Medical Board, NPDB, and OIG Medicare exclusion.",
+            first60MinutesSteps: [
+                "Remain courteous and professional, verify the investigator's badge/credentials, and request their business card and any written Administrative Inspection Warrant (AIW) or Notice of Inspection (DEA Form 82).",
+                "DO NOT SIGN DEA Form 104 (Voluntary Surrender) or give a recorded/written narrative statement without specialized DEA defense counsel present.",
+                "Contact a healthcare regulatory / DEA defense attorney immediately before consenting to any voluntary interview or record seizure beyond a valid warrant.",
+                "Keep a complete photocopy/inventory receipt (DEA Form 12) of every single document or log taken from the clinic."
+            ],
+            verbatimScript: "\"I fully respect your official duties and intend to comply with all federal laws. However, on advice of counsel, I cannot sign DEA Form 104 or provide a substantive interview until my healthcare regulatory attorney is present. Please provide a copy of your written Notice of Inspection or warrant so my counsel can coordinate promptly.\"",
+            statutoryAnchor: "21 C.F.R. § 1301.52 & 21 U.S.C. § 880 (Administrative Inspections)"
+        ),
+        CrisisPlaybook(
+            id: "crisis-payer-p2p-nsa",
+            badge: "SCENARIO 8 • PAYER DENIAL & NO SURPRISES ACT",
+            title: "Hostile Payer Peer-to-Peer Denial or Severe Out-of-Network Underpayment",
+            icon: "dollarsign.arrow.circlepath",
+            urgencyWindow: "30-BUSINESS-DAY FEDERAL IDR CLOCK",
+            fatalTrap: "Arguing clinically with an unqualified payer reviewer without putting their medical license and non-matching specialty on the record—or missing the strict 30-business-day No Surprises Act Open Negotiation window, which permanently forfeits Federal IDR recovery.",
+            first60MinutesSteps: [
+                "At the start of any Peer-to-Peer call, require the insurer's physician to state their full name, state license number, exact ABMS board specialty, and whether they actively perform the procedure.",
+                "Document verbatim if the reviewer lacks matching subspecialty training (e.g., retired non-surgical reviewer denying complex spine/neurosurgery) to strengthen an expedited External IRO appeal.",
+                "For out-of-network emergency or ancillary underpayments under the No Surprises Act, log the exact EOB initial payment date immediately—you have strictly 30 business days to send Formal Open Negotiation Notice.",
+                "Use the MDEsq Regulatory → NSA / Payer calculator to track the 30-business-day negotiation cutoff and the 4-business-day Federal IDR filing window."
+            ],
+            verbatimScript: "\"For the permanent medical record, please state your full name, state medical license number, exact board specialty, and the specific Clinical Policy Bulletin line supporting this denial. Please issue the written adverse determination within 24 hours for expedited External IRO review.\"",
+            statutoryAnchor: "45 C.F.R. § 149.510 (No Surprises Act IDR) & 29 C.F.R. § 2560.503-1 (ERISA)"
         )
     ]
 }
@@ -423,6 +455,57 @@ public struct StatutoryDatabase {
                 "Special Rule for Productivity Bonuses: wRVU productivity formulas permitted if based solely on personally performed physician services."
             ],
             clinicalImpact: "Governs physician salary caps, conversion factors, and compensation models. Total cash compensation above the 90th percentile triggers regulatory FMV audit risk."
+        ),
+        LegalStatute(
+            id: "fed-emtala",
+            code: "42 U.S.C. § 1395dd",
+            jurisdiction: "Federal",
+            title: "Emergency Medical Treatment & Active Labor Act (EMTALA)",
+            summary: "Federal anti-dumping and reverse-dumping mandate governing ED medical screening exams, stabilizing transfers, and on-call specialist obligations.",
+            keyProvisions: [
+                "42 U.S.C. § 1395dd(c): Unstabilized transfers require individualized signed physician certification that transfer benefits outweigh transport risks.",
+                "42 U.S.C. § 1395dd(g): Receiving hospitals with specialized capabilities and capacity MUST accept appropriate unstabilized transfers regardless of payer.",
+                "42 U.S.C. § 1395dd(d)(1)(B): Personal physician civil monetary penalties exceed $129,233 per violation and are excluded from malpractice insurance."
+            ],
+            clinicalImpact: "Protects on-call surgeons from uninsured personal federal CMPs by clarifying mandatory acceptance vs. legally permissible lateral/capacity declinations."
+        ),
+        LegalStatute(
+            id: "fed-nsa-idr",
+            code: "45 C.F.R. § 149.510",
+            jurisdiction: "Federal",
+            title: "No Surprises Act — Federal IDR & Open Negotiation",
+            summary: "Establishes federal out-of-network reimbursement dispute resolution and strict business-day deadlines for private-practice physicians.",
+            keyProvisions: [
+                "45 C.F.R. § 149.510(b)(1): Strict 30-business-day Open Negotiation window from initial payment or notice of denial.",
+                "45 C.F.R. § 149.510(b)(2): Strict 4-business-day window to initiate Federal IDR after Open Negotiation closes.",
+                "45 C.F.R. § 149.140(d): Plans must disclose Qualifying Payment Amount (QPA) and methodology upon request."
+            ],
+            clinicalImpact: "Prevents private-practice physicians from forfeiting six-figure out-of-network reimbursements due to missed federal business-day clocks."
+        ),
+        LegalStatute(
+            id: "fed-aks-fca",
+            code: "42 U.S.C. § 1320a-7b",
+            jurisdiction: "Federal",
+            title: "Anti-Kickback Statute (AKS) & False Claims Act (FCA)",
+            summary: "Criminal and civil federal statutes prohibiting remuneration for federal healthcare referrals and fraudulent Medicare/Medicaid billing (including overlapping surgery and split/shared violations).",
+            keyProvisions: [
+                "42 C.F.R. § 1001.952(d): Personal Services & Management Contracts Safe Harbor requires advance written 1-year term, set-in-advance FMV rate, and documented deliverables.",
+                "CMS Manual Ch. 12 § 100.1.2: Prohibits concurrent critical/key portions during overlapping surgeries.",
+                "31 U.S.C. § 3729: Treble damages plus per-claim statutory penalties for false Medicare claims."
+            ],
+            clinicalImpact: "Shields surgeons during device-company consulting, medical directorships, two-room OR scheduling, and PA/NP split-shared E/M billing."
+        ),
+        LegalStatute(
+            id: "fed-cures-hipaa",
+            code: "45 C.F.R. Parts 164 & 171",
+            jurisdiction: "Federal",
+            title: "HIPAA Privacy Rule & 21st Century Cures Info-Blocking",
+            summary: "Governs lawful release of patient records (subpoenas vs. court orders), BAA mandates for devices/AI tools, and the ONC Preventing Harm Exception for sensitive results.",
+            keyProvisions: [
+                "45 C.F.R. § 164.512(e): Prohibits releasing records on a bare attorney subpoena without patient auth, court order, or qualified protective assurances.",
+                "45 C.F.R. § 171.201: Permits individualized temporary portal hold only when immediate release poses a documented Preventing Harm clinical risk."
+            ],
+            clinicalImpact: "Prevents front-desk subpoena breaches, improper police disclosures, and federal information-blocking citations."
         )
     ]
 }

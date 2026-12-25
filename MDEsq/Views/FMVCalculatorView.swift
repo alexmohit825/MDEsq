@@ -2,6 +2,7 @@ import SwiftUI
 import Charts
 
 struct FMVCalculatorView: View {
+    var embeddedInRegulatorySuite: Bool = false
     @StateObject private var viewModel = FMVCalculatorViewModel()
 
     private struct PercentileBarMark: Identifiable {
@@ -22,41 +23,49 @@ struct FMVCalculatorView: View {
         ]
     }
 
-    var body: some View {
-        NavigationStack {
-            ZStack(alignment: .bottom) {
-                MDEsqTheme.obsidian.ignoresSafeArea()
+    private var coreContent: some View {
+        ZStack(alignment: .bottom) {
+            MDEsqTheme.obsidian.ignoresSafeArea()
 
-                ScrollView {
-                    VStack(alignment: .leading, spacing: 14) {
-                        specialtySelectorCard
-                        swiftChartsDistributionCard
-                        interactiveSlidersCard
-                        callStipendAuditCard
-                        executiveVerdictCard
-                    }
-                    .padding(.horizontal, 16)
-                    .padding(.top, 10)
-                    .padding(.bottom, 28)
+            ScrollView {
+                VStack(alignment: .leading, spacing: 14) {
+                    specialtySelectorCard
+                    swiftChartsDistributionCard
+                    interactiveSlidersCard
+                    callStipendAuditCard
+                    executiveVerdictCard
                 }
-
-                if let toast = viewModel.copiedToast {
-                    HStack(spacing: 8) {
-                        Image(systemName: "checkmark.seal.fill")
-                        Text(toast)
-                            .font(.caption.weight(.bold))
-                    }
-                    .foregroundStyle(Color.white)
-                    .padding(.horizontal, 16)
-                    .padding(.vertical, 10)
-                    .background(MDEsqTheme.gold)
-                    .clipShape(Capsule())
-                    .padding(.bottom, 16)
-                }
+                .padding(.horizontal, 16)
+                .padding(.top, 10)
+                .padding(.bottom, 28)
             }
-            .navigationTitle("FMV & Stark Law")
-            .navigationBarTitleDisplayMode(.inline)
-            .mdesqGlobalToolbar()
+
+            if let toast = viewModel.copiedToast {
+                HStack(spacing: 8) {
+                    Image(systemName: "checkmark.seal.fill")
+                    Text(toast)
+                        .font(.caption.weight(.bold))
+                }
+                .foregroundStyle(Color.white)
+                .padding(.horizontal, 16)
+                .padding(.vertical, 10)
+                .background(MDEsqTheme.gold)
+                .clipShape(Capsule())
+                .padding(.bottom, 16)
+            }
+        }
+    }
+
+    var body: some View {
+        if embeddedInRegulatorySuite {
+            coreContent
+        } else {
+            NavigationStack {
+                coreContent
+                    .navigationTitle("FMV & Stark Law")
+                    .navigationBarTitleDisplayMode(.inline)
+                    .mdesqGlobalToolbar()
+            }
         }
     }
 

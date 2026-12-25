@@ -100,6 +100,40 @@ struct MDEsqUnitTests {
             check(bonusDollars == 185000, "FMV wRVU bonus math computes exact $185,000 for 2,000 excess wRVUs @ $92.50 (got \(bonusDollars))")
         }
 
+        // 7. Regulatory Suite — EMTALA, No Surprises Act IDR, AKS, HIPAA & Credential Vault
+        let emtalaViolation = RegulatoryEngine.evaluateEMTALA(
+            EMTALADecisionInput(role: .receiving, isDedicatedED: true, isEmergencyStabilized: false, hasCapacityAndCapability: true, isLateralTransfer: false)
+        )
+        check(emtalaViolation.riskLevel == .criticalViolation, "EMTALA flags unstabilized transfer refusal with capacity as CRITICAL VIOLATION")
+
+        let emtalaLateral = RegulatoryEngine.evaluateEMTALA(
+            EMTALADecisionInput(role: .receiving, isDedicatedED: true, isEmergencyStabilized: true, hasCapacityAndCapability: true, isLateralTransfer: true)
+        )
+        check(emtalaLateral.riskLevel == .legallyPermissible, "EMTALA flags stabilized lateral transfer declination as PERMISSIBLE")
+
+        // Verify NSA exact business-day math: 30 business days = 6 full weeks = 42 calendar days from a Monday
+        var mondayComps = DateComponents()
+        mondayComps.year = 2026; mondayComps.month = 1; mondayComps.day = 5 // Monday, Jan 5, 2026
+        let startMonday = Calendar.current.date(from: mondayComps)!
+        let nsa = RegulatoryEngine.computeNSADeadlines(
+            initialPaymentDate: startMonday,
+            billedAmount: 30000,
+            insurerPaidAmount: 6000,
+            referenceDate: startMonday
+        )
+        check(nsa.businessDaysRemainingOpenNeg == 30, "NSA Open Negotiation computes exact 30 business days from Day 0 (got \(nsa.businessDaysRemainingOpenNeg))")
+        check(nsa.businessDaysRemainingIDR == 34, "NSA Federal IDR cliff computes exact +4 business days (34 total, got \(nsa.businessDaysRemainingIDR))")
+        check(nsa.paymentShortfall == 24000 && nsa.paidPercentOfBilled == 20, "NSA payment shortfall ($24,000) and paid % (20%) exact")
+
+        check(RegulatoryEngine.aksAuditScenarios.count == 6, "All 6 Federal AKS / OR Billing audit scenarios present")
+        check(RegulatoryEngine.recordReleaseScenarios.count == 6, "All 6 HIPAA / Subpoena / Cures Act triage scenarios present")
+        check(RegulatoryEngine.deaRules.count == 4, "All 4 DEA / MATE / Ryan Haight / Form 104 rules present")
+
+        let vaultDefaults = RegulatoryEngine.defaultVaultItems(referenceDate: startMonday)
+        check(vaultDefaults.count == 6, "Starter Regulatory Credential Vault seeds 6 core physician credentials")
+        let urgentVault = vaultDefaults.filter { $0.urgency(from: startMonday) == .critical }
+        check(urgentVault.count == 1, "Credential Vault flags 24-day CAQH renewal as DUE <=30D critical")
+
         print("====================================================")
         print("SWIFT UNIT TESTS SUMMARY: \(passed) passed, \(failed) failed")
         print("====================================================")

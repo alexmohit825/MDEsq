@@ -24,6 +24,8 @@
 		AA01000F2A00000100000001 /* DepositionMasterclassView.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA02000F2A00000100000001 /* DepositionMasterclassView.swift */; };
 		AA0100102A00000100000001 /* FMVCalculatorView.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0200102A00000100000001 /* FMVCalculatorView.swift */; };
 		AA0100122A00000100000001 /* MDEsqGraphics.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0200132A00000100000001 /* MDEsqGraphics.swift */; };
+		AA0100132A00000100000001 /* RegulatoryModels.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0200142A00000100000001 /* RegulatoryModels.swift */; };
+		AA0100142A00000100000001 /* RegulatorySuiteView.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0200152A00000100000001 /* RegulatorySuiteView.swift */; };
 		AA0100112A00000100000001 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = AA0200112A00000100000001 /* Assets.xcassets */; };
 /* End PBXBuildFile section */
 
@@ -46,6 +48,8 @@
 		AA02000F2A00000100000001 /* DepositionMasterclassView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DepositionMasterclassView.swift; sourceTree = "<group>"; };
 		AA0200102A00000100000001 /* FMVCalculatorView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FMVCalculatorView.swift; sourceTree = "<group>"; };
 		AA0200132A00000100000001 /* MDEsqGraphics.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MDEsqGraphics.swift; sourceTree = "<group>"; };
+		AA0200142A00000100000001 /* RegulatoryModels.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RegulatoryModels.swift; sourceTree = "<group>"; };
+		AA0200152A00000100000001 /* RegulatorySuiteView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RegulatorySuiteView.swift; sourceTree = "<group>"; };
 		AA0200112A00000100000001 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
 		AA0200122A00000100000001 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
 /* End PBXFileReference section */
@@ -107,6 +111,7 @@
 				AA0200052A00000100000001 /* PrecedentModels.swift */,
 				AA0200062A00000100000001 /* PeerReviewModels.swift */,
 				AA0200072A00000100000001 /* DepositionModels.swift */,
+				AA0200142A00000100000001 /* RegulatoryModels.swift */,
 			);
 			path = Models;
 			sourceTree = "<group>";
@@ -131,6 +136,7 @@
 				AA02000F2A00000100000001 /* DepositionMasterclassView.swift */,
 				AA0200102A00000100000001 /* FMVCalculatorView.swift */,
 				AA0200132A00000100000001 /* MDEsqGraphics.swift */,
+				AA0200152A00000100000001 /* RegulatorySuiteView.swift */,
 			);
 			path = Views;
 			sourceTree = "<group>";
@@ -229,6 +235,8 @@
 				AA01000F2A00000100000001 /* DepositionMasterclassView.swift in Sources */,
 				AA0100102A00000100000001 /* FMVCalculatorView.swift in Sources */,
 				AA0100122A00000100000001 /* MDEsqGraphics.swift in Sources */,
+				AA0100132A00000100000001 /* RegulatoryModels.swift in Sources */,
+				AA0100142A00000100000001 /* RegulatorySuiteView.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};

@@ -38,7 +38,7 @@ struct FMVCalculatorView: View {
                     }
                     .padding(.horizontal, 16)
                     .padding(.top, 12)
-                    .padding(.bottom, 40)
+                    .padding(.bottom, 110)
                 }
 
                 if let toast = viewModel.copiedToast {
@@ -179,11 +179,11 @@ struct FMVCalculatorView: View {
                     }
                 }
 
-                RuleMark(y: .value("Stark P90 Threshold", viewModel.selectedSpecialty.starkHighRiskThreshold))
+                RuleMark(y: .value("Stark P90 Threshold", viewModel.starkP90Ceiling))
                     .lineStyle(StrokeStyle(lineWidth: 1.5, dash: [5, 4]))
                     .foregroundStyle(MDEsqTheme.crimson)
                     .annotation(position: .top, alignment: .trailing) {
-                        Text("Stark P90 Audit Line")
+                        Text("Stark P90 Audit Line ($\(viewModel.starkP90Ceiling / 1000)k)")
                             .font(.system(size: 9, weight: .bold, design: .monospaced))
                             .foregroundStyle(MDEsqTheme.crimson)
                     }
@@ -219,7 +219,7 @@ struct FMVCalculatorView: View {
                 metricPill(
                     title: "wRVU PERCENTILE",
                     value: "\(viewModel.wrvuPercentile)th",
-                    subtitle: "\(Int(viewModel.offeredWrvuTarget).formatted()) wRVUs",
+                    subtitle: "\(Int(viewModel.projectedAnnualWrvus).formatted()) wRVUs",
                     color: MDEsqTheme.emerald
                 )
                 metricPill(
@@ -284,19 +284,35 @@ struct FMVCalculatorView: View {
                     .tint(MDEsqTheme.gold)
             }
 
-            // Target wRVUs Slider
+            // Target wRVUs Threshold Slider
             VStack(alignment: .leading, spacing: 4) {
                 HStack {
-                    Text("Contractual wRVU Threshold")
+                    Text("Base wRVU Bonus Threshold")
                         .font(.subheadline.weight(.semibold))
                         .foregroundStyle(MDEsqTheme.ivory)
                     Spacer()
                     Text("\(Int(viewModel.offeredWrvuTarget).formatted()) wRVUs")
                         .font(.system(size: 15, weight: .bold, design: .monospaced))
-                        .foregroundStyle(MDEsqTheme.emerald)
+                        .foregroundStyle(MDEsqTheme.goldLight)
                         .contentTransition(.numericText())
                 }
                 Slider(value: $viewModel.offeredWrvuTarget, in: minWrvu...maxWrvu, step: 100)
+                    .tint(MDEsqTheme.goldLight)
+            }
+
+            // Projected Annual wRVUs Slider
+            VStack(alignment: .leading, spacing: 4) {
+                HStack {
+                    Text("Projected Annual wRVUs Performed")
+                        .font(.subheadline.weight(.semibold))
+                        .foregroundStyle(MDEsqTheme.ivory)
+                    Spacer()
+                    Text("\(Int(viewModel.projectedAnnualWrvus).formatted()) wRVUs")
+                        .font(.system(size: 15, weight: .bold, design: .monospaced))
+                        .foregroundStyle(MDEsqTheme.emerald)
+                        .contentTransition(.numericText())
+                }
+                Slider(value: $viewModel.projectedAnnualWrvus, in: minWrvu...maxWrvu, step: 100)
                     .tint(MDEsqTheme.emerald)
             }
 
@@ -309,7 +325,7 @@ struct FMVCalculatorView: View {
                     Spacer()
                     Text("$\(String(format: "%.2f", viewModel.offeredConversionFactor))/wRVU")
                         .font(.system(size: 15, weight: .bold, design: .monospaced))
-                        .foregroundStyle(MDEsqTheme.goldLight)
+                        .foregroundStyle(MDEsqTheme.gold)
                         .contentTransition(.numericText())
                 }
                 Slider(
@@ -317,7 +333,18 @@ struct FMVCalculatorView: View {
                     in: max(20, s.conversionFactorLow * 0.7)...(s.conversionFactorHigh * 1.35),
                     step: 1.0
                 )
-                .tint(MDEsqTheme.goldLight)
+                .tint(MDEsqTheme.gold)
+
+                HStack {
+                    Text("Projected Productivity Bonus (\(Int(viewModel.bonusWrvus).formatted()) excess wRVUs):")
+                        .font(.caption)
+                        .foregroundStyle(MDEsqTheme.slateMuted)
+                    Spacer()
+                    Text("+$\(viewModel.annualProductivityBonus.formatted())/yr")
+                        .font(.system(size: 12, weight: .bold, design: .monospaced))
+                        .foregroundStyle(viewModel.annualProductivityBonus > 0 ? MDEsqTheme.emerald : MDEsqTheme.slateMuted)
+                }
+                .padding(.top, 2)
             }
         }
         .padding(16)

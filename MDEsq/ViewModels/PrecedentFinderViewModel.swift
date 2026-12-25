@@ -19,6 +19,8 @@ final class PrecedentFinderViewModel: ObservableObject {
     @Published var voiceErrorMessage: String? = nil
     @Published var isSynthesizingAI: Bool = false
     @Published var aiCaseSynthesis: String? = nil
+    @Published var aiStatusNote: String? = nil
+    @Published var aiIsOfflineFallback: Bool = false
     @Published var copiedToast: String? = nil
 
     let jurisdictions = ["ALL", "WA", "OR", "CA", "NY"]
@@ -159,11 +161,15 @@ final class PrecedentFinderViewModel: ObservableObject {
         3. CONTEMPORANEOUS OPERATIVE / PROGRESS NOTE CHARTING FORMULA (exact quotation-ready language to enter into the EMR today)
         """
 
-        let result = await MDEsqEdgeAIClient.shared.askCopilot(
+        let targetJurisdiction = selectedJurisdiction == "ALL" ? "WA" : selectedJurisdiction
+        let result = await MDEsqEdgeAIClient.shared.askCopilotDetailed(
             prompt: prompt,
-            systemContext: "Module: Malpractice Precedent & Defensive Charting Engine."
+            systemContext: "Module: Malpractice Precedent & Defensive Charting Engine. Active Jurisdiction: \(targetJurisdiction).",
+            jurisdiction: targetJurisdiction
         )
-        aiCaseSynthesis = result
+        aiCaseSynthesis = result.text
+        aiStatusNote = result.statusNote
+        aiIsOfflineFallback = result.isOfflineFallback
         MDEsqHaptics.success()
     }
 

@@ -178,49 +178,105 @@ public enum PHISanitizer {
     }
 }
 
-// MARK: - Unified Serverless Cloudflare Edge AI Client (Rule 11)
+// MARK: - Unified Serverless Cloudflare Edge AI Client (Rule 11 — Multi-Turn & Explicit Offline Status)
+
+public struct EdgeAIChatTurn: Codable, Hashable {
+    public let role: String
+    public let text: String
+
+    public init(role: String, text: String) {
+        self.role = role
+        self.text = text
+    }
+}
+
+public struct EdgeAIResponse: Hashable {
+    public let text: String
+    public let isOfflineFallback: Bool
+    public let statusNote: String?
+
+    public init(text: String, isOfflineFallback: Bool, statusNote: String? = nil) {
+        self.text = text
+        self.isOfflineFallback = isOfflineFallback
+        self.statusNote = statusNote
+    }
+}
 
 public actor MDEsqEdgeAIClient {
     public static let shared = MDEsqEdgeAIClient()
     private let workerEndpoint = URL(string: "https://mdesq.mohalex.workers.dev/api/chat")!
 
-    public func askCopilot(prompt: String, systemContext: String? = nil, jurisdiction: String = "WA") async -> String {
+    public func askCopilotDetailed(
+        prompt: String,
+        systemContext: String? = nil,
+        jurisdiction: String = "WA",
+        history: [EdgeAIChatTurn] = []
+    ) async -> EdgeAIResponse {
         let sanitized = PHISanitizer.sanitize(prompt)
         var request = URLRequest(url: workerEndpoint)
         request.httpMethod = "POST"
         request.setValue("application/json", forHTTPHeaderField: "Content-Type")
-        request.timeoutInterval = 18
+        request.timeoutInterval = 20
 
-        var payload: [String: String] = [
+        var payload: [String: Any] = [
             "prompt": sanitized,
             "jurisdiction": jurisdiction
         ]
-        if let ctx = systemContext {
+        if let ctx = systemContext, !ctx.isEmpty {
             payload["systemContext"] = ctx
+        }
+        if !history.isEmpty {
+            payload["history"] = history.suffix(10).map { turn in
+                ["role": turn.role, "text": PHISanitizer.sanitize(turn.text)]
+            }
         }
 
         do {
             request.httpBody = try JSONSerialization.data(withJSONObject: payload)
             let (data, response) = try await URLSession.shared.data(for: request)
-            if let http = response as? HTTPURLResponse, http.statusCode == 200,
-               let json = try? JSONSerialization.jsonObject(with: data) as? [String: Any],
-               let reply = json["response"] as? String, !reply.isEmpty {
-                return reply
+            if let http = response as? HTTPURLResponse {
+                if http.statusCode == 200,
+                   let json = try? JSONSerialization.jsonObject(with: data) as? [String: Any],
+                   let reply = json["response"] as? String, !reply.isEmpty {
+                    return EdgeAIResponse(text: reply, isOfflineFallback: false, statusNote: "Live Edge AI (\(jurisdiction))")
+                } else {
+                    return EdgeAIResponse(
+                        text: deterministicFallback(for: sanitized, jurisdiction: jurisdiction),
+                        isOfflineFallback: true,
+                        statusNote: "Offline Statutory Fallback (Edge HTTP \(http.statusCode))"
+                    )
+                }
             }
         } catch {
-            // Fall through to deterministic offline legal intelligence engine
+            return EdgeAIResponse(
+                text: deterministicFallback(for: sanitized, jurisdiction: jurisdiction),
+                isOfflineFallback: true,
+                statusNote: "Offline Statutory Fallback (Network Unavailable)"
+            )
         }
-        return deterministicFallback(for: sanitized, jurisdiction: jurisdiction)
+        return EdgeAIResponse(
+            text: deterministicFallback(for: sanitized, jurisdiction: jurisdiction),
+            isOfflineFallback: true,
+            statusNote: "Offline Statutory Fallback"
+        )
+    }
+
+    public func askCopilot(prompt: String, systemContext: String? = nil, jurisdiction: String = "WA") async -> String {
+        let result = await askCopilotDetailed(prompt: prompt, systemContext: systemContext, jurisdiction: jurisdiction)
+        if result.isOfflineFallback {
+            return "[OFFLINE STATUTORY FALLBACK — LIVE AI UNREACHABLE]\n\n" + result.text
+        }
+        return result.text
     }
 
     private func deterministicFallback(for query: String, jurisdiction: String) -> String {
         let q = query.lowercased()
         if q.contains("tail") || q.contains("non-compete") || q.contains("contract") || q.contains("redline") || q.contains("invention") || q.contains("patent") {
-            return "STATUTORY ADVISORY (RCW 49.62, RCW 49.44.140 & WA Malpractice Standards):\nUnder Washington law (RCW 49.62.020), restrictive covenants exceeding 18 months are presumptively unreasonable, and agreements lacking pre-acceptance disclosure are void ab initio. Under RCW 49.44.140, hospital clauses claiming ownership of physician inventions created on personal time without hospital resources are void. For tail insurance, require 100% hospital funding upon termination without cause."
+            return "STATUTORY ADVISORY (RCW 49.62, ESHB 1155, RCW 49.44.140):\nUnder Washington law (RCW 49.62.020), restrictive covenants exceeding 18 months are presumptively void, 2026 L&I earnings floors are $126,858.83 (W-2) / $317,147.09 (1099), and ESHB 1155 enacts a near-total ban effective June 30, 2027. Under RCW 49.44.140, hospital clauses claiming ownership of physician inventions created on personal time without hospital resources are void. For tail insurance, require 100% hospital funding upon termination without cause."
         } else if q.contains("peer review") || q.contains("suspension") || q.contains("wmc") || q.contains("stid") {
-            return "STATUTORY ADVISORY (HCQIA 42 U.S.C. § 11112 & RCW 18.130.172):\nDo not submit a resignation during an active investigation—doing so triggers mandatory, permanent NPDB reporting under 45 C.F.R. § 60.12. For WMC inquiries, respond within the 14-day Letter of Cooperation window via counsel and seek a non-disciplinary Stipulation to Informal Disposition (STID) where appropriate."
+            return "STATUTORY ADVISORY (HCQIA 42 U.S.C. § 11112 & RCW 18.130.172):\nDo not submit a resignation during an active investigation—doing so triggers mandatory, permanent NPDB reporting under 45 C.F.R. § 60.12. For WMC inquiries, respond within the 14-day Letter of Cooperation window via counsel; note that WMC STIDs are public and reportable to the NPDB, so push for Case Closure first."
         } else {
-            return "STATUTORY ADVISORY (RCW 7.70.040, RCW 5.64.010 & WPI 105.08):\nIn Washington medical malpractice defense, adverse clinical outcomes do not establish breach of care. The physician's exercise of reasonable clinical judgment between accepted treatment alternatives is shielded under WPI 105.08. Document prospective decision-making contemporaneously."
+            return "STATUTORY ADVISORY (RCW 7.70.040, Watson v. Hockett, Fergen v. Sestero & WPI 105.08):\nIn Washington medical malpractice defense, adverse clinical outcomes alone do not establish negligence (WPI 105.07). A physician's reasonable choice between accepted diagnostic or treatment alternatives is protected under WPI 105.08. Document prospective clinical reasoning contemporaneously."
         }
     }
 }
@@ -362,10 +418,11 @@ public struct StatutoryDatabase {
             summary: "Governs restrictive covenants in Washington State. For employees and independent contractors, strict earnings thresholds, mandatory pre-acceptance written disclosure, and maximum 18-month duration ceilings apply.",
             keyProvisions: [
                 "RCW 49.62.020(1)(a): Must disclose all non-compete terms in writing no later than the acceptance of the offer of employment.",
-                "RCW 49.62.020(1)(b): Restrictive covenants void for employees earning below annual threshold (indexed annually by L&I; $136,593.19 in 2026).",
+                "RCW 49.62.020(1)(b): Restrictive covenants void for employees earning below WA L&I annual threshold (2026: $126,858.83 for W-2 employees; $317,147.09 for 1099 contractors).",
                 "RCW 49.62.020(1)(c): If employee is laid off or terminated without cause, covenant is void unless employer pays full base salary compensation throughout the restricted duration.",
                 "RCW 49.62.020(2): Restrictive covenants exceeding 18 months in duration are presumptively unreasonable and void.",
-                "RCW 49.62.080: Mandatory statutory damages ($5,000 or actual damages) plus reasonable attorney fees and costs awarded to physician if covenant violates the statute."
+                "RCW 49.62.080: Mandatory statutory damages ($5,000 or actual damages) plus reasonable attorney fees and costs awarded to physician if covenant violates the statute.",
+                "ESHB 1155 (Effective June 30, 2027): Enacts a near-total ban on Washington non-compete covenants for employees and independent contractors."
             ],
             clinicalImpact: "Enables physicians to defeat overbroad geographic and temporal hospital non-competes. A health system attempting to enforce a non-compliant covenant faces mandatory attorney fee liability."
         ),

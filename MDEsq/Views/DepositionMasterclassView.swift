@@ -10,7 +10,32 @@ struct DepositionMasterclassView: View {
 
     @Environment(\.requestReview) private var requestReview
     @State private var selectedMode: TrainingMode = .simulator
-    @State private var selectedOptionByScenario: [String: MockDepositionOption] = [:]
+    @State private var selectedOptionByScenario: [String: MockDepositionOption] = DepositionMasterclassView.loadSavedSelections()
+
+    private static let savedSelectionsKey = "mdesq_deposition_selections"
+
+    private static func loadSavedSelections() -> [String: MockDepositionOption] {
+        guard let map = UserDefaults.standard.dictionary(forKey: savedSelectionsKey) as? [String: String] else {
+            return [:]
+        }
+        var restored: [String: MockDepositionOption] = [:]
+        for scenario in DepositionDatabase.mockScenarios {
+            if let optID = map[scenario.id],
+               let option = scenario.options.first(where: { $0.id == optID }) {
+                restored[scenario.id] = option
+            }
+        }
+        return restored
+    }
+
+    private func persistSelections() {
+        let map = selectedOptionByScenario.mapValues { $0.id }
+        UserDefaults.standard.set(map, forKey: Self.savedSelectionsKey)
+    }
+
+    private var masteredCount: Int {
+        selectedOptionByScenario.values.filter { $0.isBest }.count
+    }
 
     // 5-Second Pause Haptic Metronome State
     @State private var isMetronomeRunning: Bool = false
@@ -40,7 +65,7 @@ struct DepositionMasterclassView: View {
                     }
                     .padding(.horizontal, 16)
                     .padding(.top, 12)
-                    .padding(.bottom, 40)
+                    .padding(.bottom, 110)
                 }
             }
             .navigationTitle("Deposition Masterclass")
@@ -100,6 +125,29 @@ struct DepositionMasterclassView: View {
     // MARK: - Interactive Mock Cross-Examination Simulator
     private var simulatorSection: some View {
         VStack(alignment: .leading, spacing: 16) {
+            HStack {
+                Label("MASTERY: \(masteredCount)/\(DepositionDatabase.mockScenarios.count) COURTROOM A+", systemImage: "checkmark.shield.fill")
+                    .font(.system(size: 11, weight: .bold, design: .monospaced))
+                    .foregroundStyle(masteredCount == DepositionDatabase.mockScenarios.count ? MDEsqTheme.emerald : MDEsqTheme.gold)
+                Spacer()
+                if !selectedOptionByScenario.isEmpty {
+                    Button("Reset Drill") {
+                        MDEsqHaptics.selection()
+                        selectedOptionByScenario = [:]
+                        persistSelections()
+                    }
+                    .font(.caption.weight(.semibold))
+                    .foregroundStyle(MDEsqTheme.crimson)
+                }
+            }
+            .padding(12)
+            .background(MDEsqTheme.navyCard)
+            .clipShape(RoundedRectangle(cornerRadius: 12))
+            .overlay(
+                RoundedRectangle(cornerRadius: 12)
+                    .stroke(MDEsqTheme.borderSubtle, lineWidth: 1)
+            )
+
             ForEach(DepositionDatabase.mockScenarios) { scenario in
                 VStack(alignment: .leading, spacing: 12) {
                     HStack {
@@ -137,6 +185,7 @@ struct DepositionMasterclassView: View {
                                 MDEsqHaptics.warning()
                             }
                             selectedOptionByScenario[scenario.id] = option
+                            persistSelections()
                             if selectedOptionByScenario.count == DepositionDatabase.mockScenarios.count {
                                 requestReview()
                             }

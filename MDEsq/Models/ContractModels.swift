@@ -14,10 +14,11 @@ public struct ContractClauseRule: Identifiable, Hashable {
     public let riskPoints: Int
     public let statutoryCitation: String
     public let triggerKeywords: [String]
+    public let safeHarborPhrases: [String]
     public let legalAnalysis: String
     public let recommendedRedline: String
     public let negotiationScript: String
-    
+
     // Backwards-compatible aliases
     public var name: String { title }
     public var riskSeverity: String { severity.rawValue }
@@ -25,7 +26,7 @@ public struct ContractClauseRule: Identifiable, Hashable {
     public var statutoryBasis: String { statutoryCitation }
     public var problemSummary: String { legalAnalysis }
     public var legalStandard: String { legalAnalysis }
-    
+
     public init(
         id: String,
         title: String,
@@ -34,6 +35,7 @@ public struct ContractClauseRule: Identifiable, Hashable {
         riskPoints: Int,
         statutoryCitation: String,
         triggerKeywords: [String],
+        safeHarborPhrases: [String] = [],
         legalAnalysis: String,
         recommendedRedline: String,
         negotiationScript: String
@@ -45,6 +47,7 @@ public struct ContractClauseRule: Identifiable, Hashable {
         self.riskPoints = riskPoints
         self.statutoryCitation = statutoryCitation
         self.triggerKeywords = triggerKeywords
+        self.safeHarborPhrases = safeHarborPhrases
         self.legalAnalysis = legalAnalysis
         self.recommendedRedline = recommendedRedline
         self.negotiationScript = negotiationScript
@@ -64,10 +67,10 @@ public struct FlaggedClause: Identifiable, Hashable {
     public let legalAnalysis: String
     public let recommendedRedline: String
     public let negotiationScript: String
-    
+
     // Backwards-compatible aliases
     public var matchedTextSnippet: String { actualMatchedExcerpt }
-    
+
     public init(
         id: String,
         title: String,
@@ -102,7 +105,7 @@ public struct ContractAnalysisResult {
     public let flaggedClauses: [FlaggedClause]
     public let overallGrade: String
     public let gradeDescription: String
-    
+
     public init(totalClausesAnalyzed: Int, flaggedClauses: [FlaggedClause], overallGrade: String, gradeDescription: String) {
         self.totalClausesAnalyzed = totalClausesAnalyzed
         self.flaggedClauses = flaggedClauses
@@ -114,40 +117,40 @@ public struct ContractAnalysisResult {
 public struct ContractDatabase {
     public static let sampleHospitalContract: String = """
     PHYSICIAN EMPLOYMENT AGREEMENT
-    
+
     This Physician Employment Agreement ("Agreement") is entered into by and between Regional Medical Center ("Hospital") and Physician ("Employee").
-    
+
     1. DUTIES, EXCLUSIVITY & INTELLECTUAL PROPERTY ASSIGNMENT
     Employee shall devote full-time professional efforts exclusively to Hospital. Employee shall not engage in any moonlighting, consulting, or expert witness work without prior written consent. Any and all inventions, surgical devices, software applications, algorithms, patents, or medical publications conceived or developed by Employee during the Term of this Agreement—whether during or outside clinical hours—shall be the sole and exclusive intellectual property of Hospital.
-    
+
     2. COMPENSATION AND WRVU PRODUCTION CLAWBACK
     Hospital shall pay Employee a base salary of $650,000 per annum. Employee shall achieve a minimum annual threshold of 10,500 wRVUs. In the event Employee fails to achieve the annual wRVU threshold, Hospital reserves the right to retroactively adjust and claw back base compensation in subsequent quarters.
-    
+
     3. EMERGENCY DEPARTMENT CALL COVERAGE
     Employee shall participate in unassigned emergency department on-call coverage for up to 10 days per month (including weekends and holidays) as assigned by the Department Chair. Call coverage is deemed included within Employee's base salary and shall receive no separate daily stipend or hourly compensation.
-    
+
     4. TERM AND TERMINATION WITHOUT CAUSE
     (a) Either party may terminate this Agreement without cause upon giving thirty (30) days prior written notice to the other party.
     (b) Hospital may terminate this Agreement immediately for cause upon written notice.
-    
+
     5. PROFESSIONAL LIABILITY INSURANCE AND TAIL COVERAGE
     Hospital shall maintain claims-made professional liability insurance during the Term of this Agreement. Upon termination of this Agreement for any reason, Employee shall be solely responsible for purchasing and paying 100% of the cost of an extended reporting endorsement ("Tail Insurance Coverage").
-    
+
     6. RESTRICTIVE COVENANTS AND NON-COMPETITION
     For a period of twenty-four (24) months following the termination of this Agreement for any reason, Employee shall not directly or indirectly practice medicine, perform surgical procedures, or provide clinical consulting within a radius of twenty-five (25) miles of any hospital, clinic, outpatient surgery center, or medical office owned or operated by Hospital.
-    
+
     7. UNILATERAL AMENDMENT OF POLICIES AND BYLAWS
     Hospital reserves the right to modify, amend, or alter clinical productivity targets, call rosters, and administrative policies from time to time via updates to Medical Staff Bylaws or Administrative Handbooks, and Employee agrees to be bound by all such updates without requiring a formal written amendment to this Agreement.
-    
+
     8. PHYSICIAN INDEMNIFICATION OF HOSPITAL
     Employee agrees to defend, indemnify, and hold harmless Hospital, its directors, officers, and agents from any and all claims, liabilities, damages, or malpractice expenses arising out of Employee's clinical services.
-    
+
     9. PATIENT NON-CONTACT & UNILATERAL CORPORATE ASSIGNMENT
     Upon termination, Employee shall not contact or notify any patients treated at Hospital of Employee's new practice location. Hospital may freely assign or transfer this Agreement to any affiliate, private equity management entity, or successor organization without Employee's prior consent.
     """
-    
+
     public static var rules: [ContractClauseRule] { clauseRules }
-    
+
     public static let clauseRules: [ContractClauseRule] = [
         ContractClauseRule(
             id: "clause-non-compete",
@@ -155,14 +158,15 @@ public struct ContractDatabase {
             category: "Restrictive Covenants",
             severity: .high,
             riskPoints: 20,
-            statutoryCitation: "Washington RCW 49.62 & AMA Ethics Opinion 9.6.3",
+            statutoryCitation: "Washington RCW 49.62 & ESHB 1155 (2027 Ban)",
             triggerKeywords: ["non-competition", "non-compete", "covenant not to compete", "restrictive covenant", "miles of any hospital", "radius of", "shall not directly or indirectly practice", "twenty-four (24) months"],
-            legalAnalysis: "A 24-month duration and 25-mile radius around all hospital satellite facilities effectively banishes a specialist from an entire metropolitan region. Under RCW 49.62.020, covenants exceeding 18 months are rebuttably presumed unreasonable and void. Enforcing an overbroad covenant triggers mandatory $5,000+ statutory damages plus full attorney fees against the employer (RCW 49.62.080).",
+            safeHarborPhrases: ["nothing in this agreement shall restrict physician from practicing", "no non-compete", "shall retain full mobility", "strike geographic non-compete"],
+            legalAnalysis: "A 24-month duration and 25-mile radius around all hospital satellite facilities effectively banishes a specialist from an entire metropolitan region. Under RCW 49.62.020, covenants exceeding 18 months are rebuttably presumed unreasonable and void, 2026 L&I thresholds are $126,858.83 (W-2) / $317,147.09 (1099), and Washington ESHB 1155 enacts a near-total non-compete ban effective June 30, 2027. Enforcing an overbroad covenant triggers mandatory $5,000+ statutory damages plus full attorney fees (RCW 49.62.080).",
             recommendedRedline: """
             6. NON-SOLICITATION OF PATIENTS [STRIKE GEOGRAPHIC NON-COMPETE]:
-            "During the Term and for twelve (12) months following termination, Physician shall not actively solicit Hospital's established patients for whom Physician did not provide direct medical care. Nothing in this Agreement shall restrict Physician from practicing medicine or performing surgery in any geographic location post-termination pursuant to RCW 49.62. Physician retains full right to notify Physician's active surgical panel of Physician's new practice address."
+            "During the Term and for twelve (12) months following termination, Physician shall not actively solicit Hospital's established patients for whom Physician did not provide direct medical care. Nothing in this Agreement shall restrict Physician from practicing medicine or performing surgery in any geographic location post-termination pursuant to RCW 49.62 and ESHB 1155. Physician retains full right to notify Physician's active surgical panel of Physician's new practice address."
             """,
-            negotiationScript: "Under Washington RCW 49.62, post-employment non-competes exceeding 18 months or radiating from every satellite clinic are presumptively unreasonable and expose the hospital to statutory fee shifting. We are striking the geographic practice ban and substituting standard 12-month patient non-solicitation."
+            negotiationScript: "Under Washington RCW 49.62, post-employment non-competes exceeding 18 months or radiating from every satellite clinic are presumptively void and expose the hospital to statutory fee shifting—and ESHB 1155 bans them altogether on June 30, 2027. Let's strike the geographic practice ban and substitute standard 12-month patient non-solicitation."
         ),
         ContractClauseRule(
             id: "clause-tail-insurance",
@@ -171,7 +175,8 @@ public struct ContractDatabase {
             severity: .critical,
             riskPoints: 25,
             statutoryCitation: "MGMA Contracting Standard & Stark Law FMV (42 CFR § 411.357)",
-            triggerKeywords: ["tail insurance", "extended reporting", "cost of tail", "solely responsible for purchasing", "100% of the cost", "physician's sole expense", "claims-made"],
+            triggerKeywords: ["solely responsible for purchasing", "100% of the cost of an extended reporting", "100% of the cost", "physician's sole expense", "employee shall pay for tail", "employee shall be solely responsible", "cost of tail"],
+            safeHarborPhrases: ["hospital shall pay one hundred percent", "hospital shall pay 100%", "employer shall pay 100%", "occurrence malpractice insurance", "occurrence-based"],
             legalAnalysis: "Forces the surgeon to pay $50,000–$150,000+ out-of-pocket for claims-made tail coverage upon departure—even if the hospital terminates the surgeon without cause. Industry fair market contracting requires the hospital employer to fund 100% of tail insurance if the hospital terminates without cause, if the physician terminates for hospital breach, or after 24 months of service vesting.",
             recommendedRedline: """
             5. PROFESSIONAL LIABILITY & TAIL COVERAGE ALLOCATION:
@@ -186,7 +191,8 @@ public struct ContractDatabase {
             severity: .critical,
             riskPoints: 25,
             statutoryCitation: "Respondeat Superior Common Law & Malpractice Policy Exclusions",
-            triggerKeywords: ["defend, indemnify, and hold harmless", "indemnify hospital", "indemnification", "hold harmless hospital", "arising out of employee's clinical"],
+            triggerKeywords: ["employee agrees to defend, indemnify", "defend, indemnify, and hold harmless hospital", "indemnify hospital", "hold harmless hospital", "arising out of employee's clinical"],
+            safeHarborPhrases: ["hospital shall defend, indemnify, and hold harmless physician", "strike physician indemnification", "mutual indemnification"],
             legalAnalysis: "Shifts corporate vicarious liability and hospital defense costs onto the individual physician personally—a liability that malpractice policies explicitly exclude as 'contractually assumed liability'. Under Respondeat Superior, the hospital employer is vicariously liable for acts of employed physicians within the scope of employment. One-sided physician indemnification clauses must be struck in their entirety.",
             recommendedRedline: """
             8. SCOPE OF EMPLOYMENT & MUTUAL RESPONSIBILITY [STRIKE INDEMNIFICATION]:
@@ -202,6 +208,7 @@ public struct ContractDatabase {
             riskPoints: 20,
             statutoryCitation: "Contract Mutuality of Obligation & Washington Wage Law",
             triggerKeywords: ["unilateral amendment", "modify, amend, or alter", "without requiring a formal written amendment", "updates to medical staff bylaws", "administrative handbooks", "reserves the right to modify"],
+            safeHarborPhrases: ["unless set forth in a formal written amendment", "manually executed by both", "signed by both parties"],
             legalAnalysis: "Allows hospital executives to unilaterally slash $/wRVU rates, hike production targets, or double call duties simply by updating an internal handbook without your signature. Core employment terms (compensation formulas, wRVU thresholds, call caps, clinical schedule) must require a formal written amendment signed by both Physician and Hospital.",
             recommendedRedline: """
             7. MUTUAL WRITTEN AMENDMENT REQUIREMENT:
@@ -216,7 +223,8 @@ public struct ContractDatabase {
             severity: .critical,
             riskPoints: 20,
             statutoryCitation: "Washington RCW 49.44.140 (Employee Inventions Act)",
-            triggerKeywords: ["inventions", "intellectual property", "software applications", "surgical devices", "patents", "expert witness", "conceived or developed"],
+            triggerKeywords: ["sole and exclusive intellectual property of hospital", "sole property of hospital", "all inventions, surgical devices", "whether during or outside clinical hours", "conceived or developed by employee", "assign all inventions"],
+            safeHarborPhrases: ["rcw 49.44.140", "hospital shall have no ownership", "remains physician's exclusive", "excluded physician ip"],
             legalAnalysis: "Hospitals routinely insert dragnet IP clauses claiming 100% ownership of any medical device, mobile application, AI algorithm, or textbook you create while employed. Under Washington RCW 49.44.140(1), any employment provision requiring assignment of an invention developed on the physician's own time without hospital equipment or trade secrets is AGAINST PUBLIC POLICY AND VOID.",
             recommendedRedline: """
             1(b). INTELLECTUAL PROPERTY & OUTSIDE CARVE-OUT (RCW 49.44.140):
@@ -231,7 +239,8 @@ public struct ContractDatabase {
             severity: .high,
             riskPoints: 15,
             statutoryCitation: "EMTALA (42 U.S.C. § 1395dd) & Stark Law Commercial Reasonableness",
-            triggerKeywords: ["emergency department on-call", "on-call coverage", "included within employee's base", "no separate daily stipend", "unassigned call", "call coverage is deemed included"],
+            triggerKeywords: ["included within employee's base", "no separate daily stipend", "no separate compensation", "call coverage is deemed included", "without additional compensation", "up to 10 days per month"],
+            safeHarborPhrases: ["call stipend of $", "per 24-hour", "compensated at $", "paid monthly in addition to base"],
             legalAnalysis: "Mandating 10 days/month of uncompensated 24-hour trauma/ED call dilutes the surgeon's $/wRVU rate and imposes massive uncompensated EMTALA risk. Stark Law FMV standards support dedicated per-diem stipends ($1,500–$3,500/24h for surgical subspecialties) for call coverage exceeding baseline medical staff citizenship (typically 4–5 days/month).",
             recommendedRedline: """
             3. EMERGENCY CALL COVERAGE & FMV STIPENDS:
@@ -246,7 +255,8 @@ public struct ContractDatabase {
             severity: .high,
             riskPoints: 15,
             statutoryCitation: "Hospital Credentialing Timelines & Patient Abandonment Rules",
-            triggerKeywords: ["thirty (30) days prior written notice", "30 days prior written notice", "without cause upon giving thirty", "terminate this agreement without cause", "without cause"],
+            triggerKeywords: ["thirty (30) days prior written notice", "30 days prior written notice", "30 days written notice", "without cause upon giving thirty", "without cause upon 30 days", "fourteen (14) days prior written notice", "immediately without cause"],
+            safeHarborPhrases: ["ninety (90) days", "90 days prior written notice", "90 days notice", "one hundred twenty (120) days", "120 days"],
             legalAnalysis: "A 30-day termination window leaves a surgeon with zero income while waiting 90–120 days for hospital privileges and payer credentialing at a new institution. Specialty physician agreements require a minimum of 90 to 120 days mutual written notice for without-cause termination, paired with full salary and benefits continuation.",
             recommendedRedline: """
             4(a). MUTUAL 90-DAY TERMINATION WITHOUT CAUSE:
@@ -262,6 +272,7 @@ public struct ContractDatabase {
             riskPoints: 15,
             statutoryCitation: "Washington Wage Rebate Act (RCW 49.52.050) & RCW 49.48",
             triggerKeywords: ["retroactively adjust", "claw back", "clawback", "fails to achieve the annual wrvu threshold", "claw back base compensation"],
+            safeHarborPhrases: ["shall not be subject to downward reduction or retroactive clawback", "no clawback", "not subject to clawback"],
             legalAnalysis: "Subjects guaranteed base salary to retroactive forfeiture if hospital OR block time, anesthesia staffing shortages, or nursing shortages limit surgical volume. Guaranteed base salary represents payment for clinical availability and must never be subject to retroactive clawbacks. Productivity targets should govern upside incentive bonuses only.",
             recommendedRedline: """
             2. GUARANTEED BASE SALARY & UPSIDE WRVU INCENTIVES [STRIKE CLAWBACK]:
@@ -276,7 +287,8 @@ public struct ContractDatabase {
             severity: .moderate,
             riskPoints: 12,
             statutoryCitation: "AMA Ethics Opinion 11.2.3 & WMC Continuity of Care Rules",
-            triggerKeywords: ["shall not contact or notify any patients", "freely assign or transfer", "private equity", "without employee's prior consent", "new practice location"],
+            triggerKeywords: ["shall not contact or notify any patients", "freely assign or transfer", "private equity management entity", "without employee's prior consent", "assign or transfer this agreement"],
+            safeHarborPhrases: ["joint continuity-of-care letter", "may not be assigned", "without physician's prior written consent"],
             legalAnalysis: "Prohibiting a departing surgeon from notifying active post-operative patients of their new clinic location violates AMA medical ethics and exposes the surgeon to patient abandonment complaints. Furthermore, allowing unilateral assignment of your contract to a private equity roll-up or acquirer strips your control over who employs you.",
             recommendedRedline: """
             9. PATIENT CONTINUITY NOTIFICATION & ANTI-ASSIGNMENT:
@@ -285,4 +297,136 @@ public struct ContractDatabase {
             negotiationScript: "Ethical continuity of care requires notifying my active surgical panel of my new practice location upon departure, and if the practice or hospital is sold or assigned to a third party, any restrictive covenants must automatically terminate."
         )
     ]
+
+    // MARK: - Single Source of Truth Pure Statutory Contract Evaluation Engine (Foundation-only for App & CI Tests)
+    public static func evaluateContract(text: String) -> (clauses: [FlaggedClause], riskScore: Int, letterGrade: String, hasAnalyzed: Bool) {
+        let trimmed = text.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !trimmed.isEmpty else {
+            return (clauses: [], riskScore: 0, letterGrade: "A", hasAnalyzed: false)
+        }
+
+        let rawLines = trimmed.components(separatedBy: .newlines)
+        var paragraphs: [(header: String, body: String)] = []
+        var currentHeader = "Preamble"
+        var currentBuffer: [String] = []
+
+        for rawLine in rawLines {
+            let line = rawLine.trimmingCharacters(in: .whitespacesAndNewlines)
+            if line.isEmpty {
+                let joined = currentBuffer.joined(separator: " ").trimmingCharacters(in: .whitespacesAndNewlines)
+                if !joined.isEmpty {
+                    paragraphs.append((header: currentHeader, body: joined))
+                }
+                currentBuffer.removeAll()
+                continue
+            }
+            if line.hasPrefix("[Page ") && line.hasSuffix("]") {
+                let joined = currentBuffer.joined(separator: " ").trimmingCharacters(in: .whitespacesAndNewlines)
+                if !joined.isEmpty {
+                    paragraphs.append((header: currentHeader, body: joined))
+                }
+                currentBuffer.removeAll()
+                currentHeader = line.replacingOccurrences(of: "[", with: "").replacingOccurrences(of: "]", with: "")
+                continue
+            }
+            let isSectionHeading = line.range(
+                of: #"^((SECTION|ARTICLE)\s+[0-9IVX]+[:\.\-\s]|[0-9]{1,2}\.\s+[A-Z][A-Z0-9\s,&/\-]{3,})"#,
+                options: [.regularExpression]
+            ) != nil
+            if isSectionHeading {
+                let joined = currentBuffer.joined(separator: " ").trimmingCharacters(in: .whitespacesAndNewlines)
+                if !joined.isEmpty {
+                    paragraphs.append((header: currentHeader, body: joined))
+                }
+                currentBuffer.removeAll()
+                currentHeader = String(line.prefix(58))
+                currentBuffer.append(line)
+                continue
+            }
+            currentBuffer.append(line)
+        }
+
+        let finalJoined = currentBuffer.joined(separator: " ").trimmingCharacters(in: .whitespacesAndNewlines)
+        if !finalJoined.isEmpty {
+            paragraphs.append((header: currentHeader, body: finalJoined))
+        }
+        currentBuffer.removeAll()
+
+        if paragraphs.isEmpty {
+            paragraphs = [(header: "Uploaded Document", body: trimmed)]
+        }
+
+        var detected: [FlaggedClause] = []
+        var accumulatedRisk = 0
+
+        for rule in clauseRules {
+            var bestParagraph: (header: String, body: String)? = nil
+            var bestHitTokens: [String] = []
+
+            for para in paragraphs {
+                let lowerPara = para.body.lowercased()
+                let hasSafeHarbor = rule.safeHarborPhrases.contains { lowerPara.contains($0.lowercased()) }
+                if hasSafeHarbor {
+                    continue
+                }
+                let hits = rule.triggerKeywords.filter { lowerPara.contains($0.lowercased()) }
+                if hits.count > bestHitTokens.count {
+                    bestHitTokens = hits
+                    bestParagraph = para
+                }
+            }
+
+            if let matchPara = bestParagraph, !bestHitTokens.isEmpty {
+                let excerpt = extractFocusedExcerpt(from: matchPara.body, matching: bestHitTokens.first ?? "")
+                detected.append(
+                    FlaggedClause(
+                        id: rule.id,
+                        title: rule.title,
+                        category: rule.category,
+                        severity: rule.severity,
+                        riskPoints: rule.riskPoints,
+                        statutoryCitation: rule.statutoryCitation,
+                        sectionOrPageLabel: matchPara.header,
+                        matchedTriggerTokens: bestHitTokens,
+                        actualMatchedExcerpt: excerpt,
+                        legalAnalysis: rule.legalAnalysis,
+                        recommendedRedline: rule.recommendedRedline,
+                        negotiationScript: rule.negotiationScript
+                    )
+                )
+                accumulatedRisk += rule.riskPoints
+            }
+        }
+
+        let sorted = detected.sorted { $0.riskPoints > $1.riskPoints }
+        let score = min(100, accumulatedRisk)
+        let grade = computeLetterGrade(for: score)
+        return (clauses: sorted, riskScore: score, letterGrade: grade, hasAnalyzed: true)
+    }
+
+    public static func extractFocusedExcerpt(from paragraph: String, matching keyword: String) -> String {
+        guard paragraph.count > 440 else { return paragraph }
+        let lower = paragraph.lowercased()
+        if let range = lower.range(of: keyword.lowercased()) {
+            let centerIndex = paragraph.distance(from: paragraph.startIndex, to: range.lowerBound)
+            let startOffset = max(0, centerIndex - 160)
+            let endOffset = min(paragraph.count, centerIndex + 260)
+            let startIdx = paragraph.index(paragraph.startIndex, offsetBy: startOffset)
+            let endIdx = paragraph.index(paragraph.startIndex, offsetBy: endOffset)
+            let prefix = startOffset > 0 ? "… " : ""
+            let suffix = endOffset < paragraph.count ? " …" : ""
+            return prefix + String(paragraph[startIdx..<endIdx]) + suffix
+        }
+        return String(paragraph.prefix(420)) + " …"
+    }
+
+    public static func computeLetterGrade(for score: Int) -> String {
+        switch score {
+        case 0...14: return "A"
+        case 15...29: return "B"
+        case 30...49: return "C"
+        case 50...69: return "D"
+        default: return "F"
+        }
+    }
 }

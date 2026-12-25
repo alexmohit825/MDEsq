@@ -6,6 +6,7 @@ on:
     paths:
       - 'MDEsq/**'
       - 'MDEsq.xcodeproj/**'
+      - 'Tests/**'
       - 'ExportOptions-AdHoc.plist'
       - '.github/workflows/adhoc_build.yml'
   workflow_dispatch:
@@ -32,6 +33,19 @@ jobs:
           sudo xcode-select -s /Applications/Xcode.app
           xcodebuild -version
           swift --version
+
+      - name: Run Automated Swift Unit Tests (Contract Negation, Citations & FMV Math)
+        run: |
+          mkdir -p build/tests
+          swiftc \
+            MDEsq/Models/ContractModels.swift \
+            MDEsq/Models/PrecedentModels.swift \
+            MDEsq/Models/PeerReviewModels.swift \
+            MDEsq/Models/SpecialtyModels.swift \
+            MDEsq/Models/DepositionModels.swift \
+            Tests/MDEsqUnitTests.swift \
+            -o build/tests/mdesq_tests
+          ./build/tests/mdesq_tests
 
       - name: Dynamic Build Number Injection
         run: |

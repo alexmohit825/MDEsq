@@ -1,10 +1,15 @@
 import Foundation
 import SwiftUI
 import PDFKit
+import Vision
+import UIKit
 import UniformTypeIdentifiers
 
 @MainActor
 final class ContractAnalyzerViewModel: ObservableObject {
+    private static let savedTextKey = "mdesq_saved_contract_text"
+    private static let savedTitleKey = "mdesq_saved_contract_title"
+
     @Published var contractText: String = ""
     @Published var documentTitle: String = "Manual Contract Entry"
     @Published var flaggedClauses: [FlaggedClause] = []
@@ -12,15 +17,33 @@ final class ContractAnalyzerViewModel: ObservableObject {
     @Published var overallGrade: String = "A"
     @Published var hasAnalyzed: Bool = false
     @Published var isImportingDocument: Bool = false
+    @Published var isProcessingOCR: Bool = false
+    @Published var ocrProgressText: String? = nil
     @Published var importErrorMessage: String? = nil
     @Published var aiRewriteByClauseID: [String: String] = [:]
     @Published var isGeneratingAIForClauseID: String? = nil
     @Published var copiedToastMessage: String? = nil
 
+    init() {
+        let defaults = UserDefaults.standard
+        if let savedText = defaults.string(forKey: Self.savedTextKey), !savedText.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
+            self.contractText = savedText
+            self.documentTitle = defaults.string(forKey: Self.savedTitleKey) ?? "Saved Contract Folio"
+            analyzeContract(persist: false)
+        }
+    }
+
+    private func persistState() {
+        let defaults = UserDefaults.standard
+        defaults.set(contractText, forKey: Self.savedTextKey)
+        defaults.set(documentTitle, forKey: Self.savedTitleKey)
+    }
+
     func loadSampleContract() {
         MDEsqHaptics.impactLight()
         documentTitle = "Pacific Northwest Medical System — Physician Agreement.pdf (Sample)"
         contractText = ContractDatabase.sampleHospitalContract
+        importErrorMessage = nil
         analyzeContract()
     }
 
@@ -34,9 +57,11 @@ final class ContractAnalyzerViewModel: ObservableObject {
         hasAnalyzed = false
         aiRewriteByClauseID = [:]
         importErrorMessage = nil
+        UserDefaults.standard.removeObject(forKey: Self.savedTextKey)
+        UserDefaults.standard.removeObject(forKey: Self.savedTitleKey)
     }
 
-    // MARK: - Native PDF & Document Import (Pillar II)
+    // MARK: - Native PDF, Text & Vision OCR Import (Tier 2)
     func importDocument(from url: URL) {
         importErrorMessage = nil
         let didAccess = url.startAccessingSecurityScopedResource()
@@ -62,28 +87,51 @@ final class ContractAnalyzerViewModel: ObservableObject {
                     extractedPages.append("[Page \(pageIndex + 1)]\n\(pageText)")
                 }
             }
-            if extractedPages.isEmpty {
-                importErrorMessage = "This PDF appears to be a scanned image without selectable text. Paste text or use Live Text."
+            if !extractedPages.isEmpty {
+                contractText = extractedPages.joined(separator: "\n\n")
+                MDEsqHaptics.success()
+                analyzeContract()
                 return
             }
-            contractText = extractedPages.joined(separator: "\n\n")
-            MDEsqHaptics.success()
-            analyzeContract()
+
+            // Scanned PDF detected — automatically run on-device Vision OCR across pages
+            let pageImages: [UIImage] = (0..<min(pdf.pageCount, 25)).compactMap { idx in
+                guard let page = pdf.page(at: idx) else { return nil }
+                let bounds = page.bounds(for: .mediaBox)
+                let scale: CGFloat = 2.0
+                let size = CGSize(width: bounds.width * scale, height: bounds.height * scale)
+                let renderer = UIGraphicsImageRenderer(size: size)
+                return renderer.image { ctx in
+                    UIColor.white.setFill()
+                    ctx.fill(CGRect(origin: .zero, size: size))
+                    ctx.cgContext.translateBy(x: 0, y: size.height)
+                    ctx.cgContext.scaleBy(x: scale, y: -scale)
+                    page.draw(with: .mediaBox, to: ctx.cgContext)
+                }
+            }
+
+            if pageImages.isEmpty {
+                importErrorMessage = "Unable to render scanned PDF pages for on-device OCR."
+                return
+            }
+
+            Task {
+                await processScannedImages(pageImages, title: url.lastPathComponent)
+            }
         } else {
             do {
                 let data = try Data(contentsOf: url)
+                // Guard against ZIP-compressed binary Office documents (.docx/.xlsx)
+                if data.count >= 4 && data[0] == 0x50 && data[1] == 0x4B && data[2] == 0x03 && data[3] == 0x04 {
+                    importErrorMessage = "Word .docx files are compressed archives. Export your contract as PDF (File → Save as PDF) or copy-paste its text below for exact clause extraction."
+                    return
+                }
                 if let utf8Text = String(data: data, encoding: .utf8), !utf8Text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
                     contractText = utf8Text
                     MDEsqHaptics.success()
                     analyzeContract()
-                } else if let asciiText = String(data: data, encoding: .isoLatin1) {
-                    // Fallback extraction for XML/DOCX or RTF streams
-                    let cleaned = asciiText.replacingOccurrences(of: "<[^>]+>", with: " ", options: .regularExpression)
-                    contractText = cleaned
-                    MDEsqHaptics.success()
-                    analyzeContract()
                 } else {
-                    importErrorMessage = "Unsupported text encoding in selected file."
+                    importErrorMessage = "Unsupported file format. Please import a PDF, plain text (.txt), or use Scan Paper Contract."
                 }
             } catch {
                 importErrorMessage = "Failed to load file: \(error.localizedDescription)"
@@ -91,138 +139,70 @@ final class ContractAnalyzerViewModel: ObservableObject {
         }
     }
 
-    // MARK: - Real Paragraph & Section Extraction Engine
-    func analyzeContract() {
-        let result = Self.evaluateContract(text: contractText)
+    // MARK: - On-Device Vision OCR (Camera Scanner & Scanned PDFs)
+    func processScannedImages(_ images: [UIImage], title: String = "Scanned Paper Contract (OCR)") async {
+        guard !images.isEmpty else { return }
+        importErrorMessage = nil
+        isProcessingOCR = true
+        ocrProgressText = "Running on-device Vision OCR across \(images.count) page(s)…"
+        defer {
+            isProcessingOCR = false
+            ocrProgressText = nil
+        }
+
+        let extracted = await Task.detached(priority: .userInitiated) { () -> String in
+            var pages: [String] = []
+            for (index, img) in images.enumerated() {
+                guard let cgImage = img.cgImage else { continue }
+                let request = VNRecognizeTextRequest()
+                request.recognitionLevel = .accurate
+                request.usesLanguageCorrection = true
+                let handler = VNImageRequestHandler(cgImage: cgImage, options: [:])
+                do {
+                    try handler.perform([request])
+                    let lines = (request.results ?? []).compactMap { $0.topCandidates(1).first?.string }
+                    let body = lines.joined(separator: "\n").trimmingCharacters(in: .whitespacesAndNewlines)
+                    if !body.isEmpty {
+                        pages.append("[Page \(index + 1)]\n\(body)")
+                    }
+                } catch {
+                    continue
+                }
+            }
+            return pages.joined(separator: "\n\n")
+        }.value
+
+        if extracted.isEmpty {
+            importErrorMessage = "On-device OCR could not detect readable text. Ensure crisp lighting and flat page alignment."
+            MDEsqHaptics.warning()
+            return
+        }
+
+        documentTitle = title
+        contractText = extracted
+        MDEsqHaptics.success()
+        analyzeContract()
+        showToast("OCR extracted \(extracted.count) characters across \(images.count) page(s)")
+    }
+
+    // MARK: - Real Paragraph & Section Extraction Engine (Delegates to Single Source of Truth in ContractDatabase)
+    func analyzeContract(persist: Bool = true) {
+        let result = ContractDatabase.evaluateContract(text: contractText)
         self.flaggedClauses = result.clauses
         self.overallRiskScore = result.riskScore
         self.overallGrade = result.letterGrade
         self.hasAnalyzed = result.hasAnalyzed
+        if persist {
+            persistState()
+        }
     }
 
     static func evaluateContract(text: String) -> (clauses: [FlaggedClause], riskScore: Int, letterGrade: String, hasAnalyzed: Bool) {
-        let trimmed = text.trimmingCharacters(in: .whitespacesAndNewlines)
-        guard !trimmed.isEmpty else {
-            return (clauses: [], riskScore: 0, letterGrade: "A", hasAnalyzed: false)
-        }
-
-        // Split contract into logical paragraphs while tracking active Section / Page headers
-        let rawLines = trimmed.components(separatedBy: .newlines)
-        var paragraphs: [(header: String, body: String)] = []
-        var currentHeader = "Section 1 / Preamble"
-        var currentBuffer: [String] = []
-
-        for rawLine in rawLines {
-            let line = rawLine.trimmingCharacters(in: .whitespacesAndNewlines)
-            if line.isEmpty {
-                let joined = currentBuffer.joined(separator: " ").trimmingCharacters(in: .whitespacesAndNewlines)
-                if !joined.isEmpty {
-                    paragraphs.append((header: currentHeader, body: joined))
-                }
-                currentBuffer.removeAll()
-                continue
-            }
-            // Detect Page Marker or Section Heading
-            if line.hasPrefix("[Page ") && line.hasSuffix("]") {
-                let joined = currentBuffer.joined(separator: " ").trimmingCharacters(in: .whitespacesAndNewlines)
-                if !joined.isEmpty {
-                    paragraphs.append((header: currentHeader, body: joined))
-                }
-                currentBuffer.removeAll()
-                currentHeader = line.replacingOccurrences(of: "[", with: "").replacingOccurrences(of: "]", with: "")
-                continue
-            }
-            if line.range(of: #"^(SECTION|ARTICLE)\s+[0-9IVX]+[:\.\-\s]"#, options: [.regularExpression, .caseInsensitive]) != nil {
-                let joined = currentBuffer.joined(separator: " ").trimmingCharacters(in: .whitespacesAndNewlines)
-                if !joined.isEmpty {
-                    paragraphs.append((header: currentHeader, body: joined))
-                }
-                currentBuffer.removeAll()
-                currentHeader = line
-                currentBuffer.append(line)
-                continue
-            }
-            currentBuffer.append(line)
-        }
-
-        let finalJoined = currentBuffer.joined(separator: " ").trimmingCharacters(in: .whitespacesAndNewlines)
-        if !finalJoined.isEmpty {
-            paragraphs.append((header: currentHeader, body: finalJoined))
-        }
-        currentBuffer.removeAll()
-
-        if paragraphs.isEmpty {
-            paragraphs = [(header: "Uploaded Document", body: trimmed)]
-        }
-
-        var detected: [FlaggedClause] = []
-        var accumulatedRisk = 0
-
-        for rule in ContractDatabase.clauseRules {
-            var bestParagraph: (header: String, body: String)? = nil
-            var bestHitTokens: [String] = []
-
-            for para in paragraphs {
-                let lowerPara = para.body.lowercased()
-                let hits = rule.triggerKeywords.filter { lowerPara.contains($0.lowercased()) }
-                if hits.count > bestHitTokens.count {
-                    bestHitTokens = hits
-                    bestParagraph = para
-                }
-            }
-
-            if let matchPara = bestParagraph, !bestHitTokens.isEmpty {
-                let excerpt = extractFocusedExcerpt(from: matchPara.body, matching: bestHitTokens.first ?? "")
-                detected.append(
-                    FlaggedClause(
-                        id: rule.id,
-                        title: rule.title,
-                        category: rule.category,
-                        severity: rule.severity,
-                        riskPoints: rule.riskPoints,
-                        statutoryCitation: rule.statutoryCitation,
-                        sectionOrPageLabel: matchPara.header,
-                        matchedTriggerTokens: bestHitTokens,
-                        actualMatchedExcerpt: excerpt,
-                        legalAnalysis: rule.legalAnalysis,
-                        recommendedRedline: rule.recommendedRedline,
-                        negotiationScript: rule.negotiationScript
-                    )
-                )
-                accumulatedRisk += rule.riskPoints
-            }
-        }
-
-        let sorted = detected.sorted { $0.riskPoints > $1.riskPoints }
-        let score = min(100, accumulatedRisk)
-        let grade = computeLetterGrade(for: score)
-        return (clauses: sorted, riskScore: score, letterGrade: grade, hasAnalyzed: true)
-    }
-
-    private static func extractFocusedExcerpt(from paragraph: String, matching keyword: String) -> String {
-        guard paragraph.count > 440 else { return paragraph }
-        let lower = paragraph.lowercased()
-        if let range = lower.range(of: keyword.lowercased()) {
-            let centerIndex = paragraph.distance(from: paragraph.startIndex, to: range.lowerBound)
-            let startOffset = max(0, centerIndex - 160)
-            let endOffset = min(paragraph.count, centerIndex + 260)
-            let startIdx = paragraph.index(paragraph.startIndex, offsetBy: startOffset)
-            let endIdx = paragraph.index(paragraph.startIndex, offsetBy: endOffset)
-            let prefix = startOffset > 0 ? "… " : ""
-            let suffix = endOffset < paragraph.count ? " …" : ""
-            return prefix + String(paragraph[startIdx..<endIdx]) + suffix
-        }
-        return String(paragraph.prefix(420)) + " …"
+        ContractDatabase.evaluateContract(text: text)
     }
 
     static func computeLetterGrade(for score: Int) -> String {
-        switch score {
-        case 0...14: return "A"
-        case 15...29: return "B"
-        case 30...49: return "C"
-        case 50...69: return "D"
-        default: return "F"
-        }
+        ContractDatabase.computeLetterGrade(for: score)
     }
 
     // MARK: - Live AI Custom Clause Rewrite (Cloudflare Worker Gemini 3.8 Flash)
@@ -233,10 +213,11 @@ final class ContractAnalyzerViewModel: ObservableObject {
 
         let prompt = """
         Draft a surgical, legally enforceable physician defense replacement clause and a 2-sentence verbal CMO negotiation script for the following hospital employment agreement provision:
-        
+
         Clause Category: \(clause.title) (\(clause.statutoryCitation))
+        Section: \(clause.sectionOrPageLabel)
         Actual Contract Language Extracted: "\(clause.actualMatchedExcerpt)"
-        
+
         Provide:
         1. CUSTOM REPLACEMENT REDLINE CLAUSE (ready to paste into Word Track Changes)
         2. EXECUTIVE NEGOTIATION LEVERAGE POINT (citing \(clause.statutoryCitation))
@@ -244,13 +225,100 @@ final class ContractAnalyzerViewModel: ObservableObject {
 
         let response = await MDEsqEdgeAIClient.shared.askCopilot(
             prompt: prompt,
-            systemContext: "Module: Employment Contract Redline Auditor. Jurisdiction: Washington State (RCW 49.62, RCW 7.70) & Federal Stark/AKS."
+            systemContext: "Module: Employment Contract Redline Auditor. Focus on Washington State (RCW 49.62, ESHB 1155, RCW 49.44.140, RCW 7.70) & Federal Stark/AKS."
         )
         aiRewriteByClauseID[clause.id] = response
         MDEsqHaptics.success()
     }
 
-    // MARK: - Exportable Attorney-Ready Redline Memorandum
+    // MARK: - Formatted Multi-Page PDF Executive Redline Dossier (Tier 2 — UIGraphicsPDFRenderer)
+    func generateRedlinePDFURL() -> URL? {
+        let pageBounds = CGRect(x: 0, y: 0, width: 612, height: 792) // US Letter
+        let margin: CGFloat = 44
+        let contentWidth = pageBounds.width - (margin * 2)
+        let renderer = UIGraphicsPDFRenderer(bounds: pageBounds)
+
+        let dateFormatter = DateFormatter()
+        dateFormatter.dateStyle = .long
+        let dateStr = dateFormatter.string(from: Date())
+
+        let data = renderer.pdfData { ctx in
+            var cursorY: CGFloat = margin
+
+            func beginNewPage() {
+                ctx.beginPage()
+                cursorY = margin
+                // Top thin gold header rule
+                UIColor(red: 0.64, green: 0.44, blue: 0.05, alpha: 1.0).setFill()
+                ctx.fill(CGRect(x: margin, y: 26, width: contentWidth, height: 2))
+            }
+
+            func ensureSpace(_ needed: CGFloat) {
+                if cursorY + needed > pageBounds.height - 54 {
+                    beginNewPage()
+                }
+            }
+
+            func drawText(_ text: String, font: UIFont, color: UIColor, spacingAfter: CGFloat = 6, indent: CGFloat = 0) {
+                let attrs: [NSAttributedString.Key: Any] = [.font: font, .foregroundColor: color]
+                let attrStr = NSAttributedString(string: text, attributes: attrs)
+                let rect = attrStr.boundingRect(
+                    with: CGSize(width: contentWidth - indent, height: .greatestFiniteMagnitude),
+                    options: [.usesLineFragmentOrigin, .usesFontLeading],
+                    context: nil
+                )
+                ensureSpace(rect.height + spacingAfter)
+                attrStr.draw(in: CGRect(x: margin + indent, y: cursorY, width: contentWidth - indent, height: ceil(rect.height)))
+                cursorY += ceil(rect.height) + spacingAfter
+            }
+
+            beginNewPage()
+
+            // Executive Masthead
+            drawText("MD ESQ. — EXECUTIVE PHYSICIAN CONTRACT REDLINE DOSSIER", font: .boldSystemFont(ofSize: 15), color: UIColor(red: 0.06, green: 0.09, blue: 0.16, alpha: 1.0), spacingAfter: 4)
+            drawText("Document Audited: \(documentTitle)   |   Date: \(dateStr)", font: .systemFont(ofSize: 10), color: .darkGray, spacingAfter: 4)
+            drawText("Executive Risk Score: \(overallRiskScore)/100 (Grade \(overallGrade))   |   Flagged Clauses: \(flaggedClauses.count)", font: .boldSystemFont(ofSize: 11), color: overallGrade == "A" || overallGrade == "B" ? UIColor(red: 0.02, green: 0.52, blue: 0.36, alpha: 1.0) : UIColor(red: 0.78, green: 0.11, blue: 0.18, alpha: 1.0), spacingAfter: 14)
+
+            if flaggedClauses.isEmpty {
+                drawText("No high-risk predatory clauses detected across the 9-point statutory physician audit.", font: .systemFont(ofSize: 11), color: UIColor(red: 0.02, green: 0.52, blue: 0.36, alpha: 1.0), spacingAfter: 12)
+            } else {
+                for (idx, clause) in flaggedClauses.enumerated() {
+                    ensureSpace(130)
+                    drawText("[\(idx + 1)] \(clause.title)  —  \(clause.severity.rawValue.uppercased()) (+\(clause.riskPoints) PTS)", font: .boldSystemFont(ofSize: 12.5), color: UIColor(red: 0.06, green: 0.09, blue: 0.16, alpha: 1.0), spacingAfter: 2)
+                    drawText("Section: \(clause.sectionOrPageLabel)   •   Authority: \(clause.statutoryCitation)", font: .monospacedSystemFont(ofSize: 9, weight: .semibold), color: UIColor(red: 0.64, green: 0.44, blue: 0.05, alpha: 1.0), spacingAfter: 6)
+
+                    drawText("STRIKE (Extracted Language):", font: .boldSystemFont(ofSize: 9.5), color: UIColor(red: 0.78, green: 0.11, blue: 0.18, alpha: 1.0), spacingAfter: 2, indent: 8)
+                    drawText("“\(clause.actualMatchedExcerpt)”", font: .italicSystemFont(ofSize: 10), color: .darkGray, spacingAfter: 6, indent: 8)
+
+                    drawText("LEGAL EXPOSURE:", font: .boldSystemFont(ofSize: 9.5), color: .black, spacingAfter: 2, indent: 8)
+                    drawText(clause.legalAnalysis, font: .systemFont(ofSize: 10), color: .black, spacingAfter: 6, indent: 8)
+
+                    drawText("INSERT (Protective Redline Replacement):", font: .boldSystemFont(ofSize: 9.5), color: UIColor(red: 0.02, green: 0.52, blue: 0.36, alpha: 1.0), spacingAfter: 2, indent: 8)
+                    let replacement = aiRewriteByClauseID[clause.id] ?? clause.recommendedRedline
+                    drawText(replacement, font: .systemFont(ofSize: 10), color: UIColor(red: 0.06, green: 0.09, blue: 0.16, alpha: 1.0), spacingAfter: 6, indent: 8)
+
+                    drawText("CMO NEGOTIATION SCRIPT:", font: .boldSystemFont(ofSize: 9.5), color: UIColor(red: 0.52, green: 0.35, blue: 0.04, alpha: 1.0), spacingAfter: 2, indent: 8)
+                    drawText(clause.negotiationScript, font: .italicSystemFont(ofSize: 10), color: .darkGray, spacingAfter: 14, indent: 8)
+                }
+            }
+
+            ensureSpace(32)
+            drawText("Prepared via MD Esq. — Physician Medicolegal & Contract Defense Suite  |  © 2026 A. Alex Mohit. Informational statutory intelligence; confirm final execution with retained counsel.", font: .systemFont(ofSize: 8.5), color: .gray, spacingAfter: 4)
+        }
+
+        let safeName = documentTitle
+            .replacingOccurrences(of: "[^A-Za-z0-9_-]", with: "_", options: .regularExpression)
+            .prefix(32)
+        let fileURL = FileManager.default.temporaryDirectory.appendingPathComponent("MDEsq_Redline_\(safeName).pdf")
+        do {
+            try data.write(to: fileURL, options: .atomic)
+            return fileURL
+        } catch {
+            return nil
+        }
+    }
+
+    // MARK: - Exportable Attorney-Ready Redline Memorandum (Plain Text)
     func generateRedlineMemorandum() -> String {
         let dateFormatter = DateFormatter()
         dateFormatter.dateStyle = .long
@@ -267,7 +335,7 @@ final class ContractAnalyzerViewModel: ObservableObject {
         lines.append("====================================================================\n")
 
         if flaggedClauses.isEmpty {
-            lines.append("No high-risk predatory triggers detected across standard 7-point statutory audit.")
+            lines.append("No high-risk predatory triggers detected across standard 9-point statutory audit.")
         } else {
             for (idx, clause) in flaggedClauses.enumerated() {
                 lines.append("[\(idx + 1)] \(clause.title.uppercased()) — [\(clause.severity.rawValue.uppercased())]")

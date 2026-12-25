@@ -1,13 +1,16 @@
 import SwiftUI
 import UniformTypeIdentifiers
 import StoreKit
+import VisionKit
 
 struct ContractAnalyzerView: View {
     @StateObject private var viewModel = ContractAnalyzerViewModel()
     @Environment(\.requestReview) private var requestReview
     @AppStorage("mdesq_milestone_audits_count") private var completedAuditsCount: Int = 0
     @State private var showFileImporter = false
+    @State private var showCameraScanner = false
     @State private var showFullTextEditor = false
+    @State private var exportedPDFURL: URL? = nil
 
     var body: some View {
         NavigationStack {
@@ -27,7 +30,7 @@ struct ContractAnalyzerView: View {
                     }
                     .padding(.horizontal, 16)
                     .padding(.top, 12)
-                    .padding(.bottom, 40)
+                    .padding(.bottom, 110)
                 }
 
                 if let toast = viewModel.copiedToastMessage {
@@ -41,18 +44,28 @@ struct ContractAnalyzerView: View {
             .toolbar {
                 ToolbarItem(placement: .topBarTrailing) {
                     if viewModel.hasAnalyzed {
-                        ShareLink(
-                            item: viewModel.generateRedlineMemorandum(),
-                            subject: Text("MD Esq. Contract Redline Memorandum — \(viewModel.documentTitle)"),
-                            message: Text("Attached is the statutory physician contract audit and proposed redline replacements.")
-                        ) {
-                            HStack(spacing: 4) {
-                                Image(systemName: "square.and.arrow.up")
-                                Text("Export Memo")
-                                    .font(.caption.weight(.semibold))
+                        if let pdfURL = viewModel.generateRedlinePDFURL() {
+                            ShareLink(
+                                item: pdfURL,
+                                subject: Text("MD Esq. Contract Redline PDF Dossier — \(viewModel.documentTitle)"),
+                                message: Text("Attached is the formatted PDF physician contract audit and proposed redline replacements.")
+                            ) {
+                                HStack(spacing: 4) {
+                                    Image(systemName: "doc.richtext")
+                                    Text("Export PDF")
+                                        .font(.caption.weight(.semibold))
+                                }
+                                .foregroundStyle(MDEsqTheme.gold)
                             }
-                            .foregroundStyle(MDEsqTheme.gold)
                         }
+                    }
+                }
+            }
+            .sheet(isPresented: $showCameraScanner) {
+                DocumentCameraScannerSheet { scannedImages in
+                    Task {
+                        await viewModel.processScannedImages(scannedImages, title: "Scanned Paper Contract (Camera OCR)")
+                        triggerMilestoneReviewIfAppropriate()
                     }
                 }
             }
@@ -139,16 +152,16 @@ struct ContractAnalyzerView: View {
                 }
             }
 
-            // Primary Action Row: Import PDF / Load Sample
-            HStack(spacing: 10) {
+            // Primary Action Row: Import PDF / Scan Paper Contract (VisionKit OCR) / Load Sample
+            HStack(spacing: 8) {
                 Button {
                     MDEsqHaptics.impactLight()
                     showFileImporter = true
                 } label: {
-                    HStack(spacing: 6) {
+                    HStack(spacing: 5) {
                         Image(systemName: "doc.badge.plus")
-                        Text("Import PDF / Doc")
-                            .font(.footnote.weight(.bold))
+                        Text("Import PDF")
+                            .font(.caption.weight(.bold))
                     }
                     .frame(maxWidth: .infinity)
                     .padding(.vertical, 12)
@@ -157,14 +170,32 @@ struct ContractAnalyzerView: View {
                     .clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
                 }
 
+                if VNDocumentCameraViewController.isSupported {
+                    Button {
+                        MDEsqHaptics.impactLight()
+                        showCameraScanner = true
+                    } label: {
+                        HStack(spacing: 5) {
+                            Image(systemName: "camera.viewfinder")
+                            Text("Scan Paper")
+                                .font(.caption.weight(.bold))
+                        }
+                        .frame(maxWidth: .infinity)
+                        .padding(.vertical, 12)
+                        .background(MDEsqTheme.emerald)
+                        .foregroundStyle(Color.white)
+                        .clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
+                    }
+                }
+
                 Button {
                     viewModel.loadSampleContract()
                     triggerMilestoneReviewIfAppropriate()
                 } label: {
-                    HStack(spacing: 6) {
+                    HStack(spacing: 5) {
                         Image(systemName: "building.columns.fill")
-                        Text("Load 9-Clause Sample")
-                            .font(.footnote.weight(.semibold))
+                        Text("9-Clause Demo")
+                            .font(.caption.weight(.semibold))
                     }
                     .frame(maxWidth: .infinity)
                     .padding(.vertical, 12)
@@ -176,6 +207,20 @@ struct ContractAnalyzerView: View {
                             .stroke(MDEsqTheme.gold.opacity(0.45), lineWidth: 1)
                     )
                 }
+            }
+
+            if viewModel.isProcessingOCR {
+                HStack(spacing: 10) {
+                    ProgressView()
+                        .tint(MDEsqTheme.gold)
+                    Text(viewModel.ocrProgressText ?? "Running on-device Vision OCR…")
+                        .font(.caption.weight(.semibold))
+                        .foregroundStyle(MDEsqTheme.gold)
+                }
+                .padding(10)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .background(MDEsqTheme.gold.opacity(0.12))
+                .clipShape(RoundedRectangle(cornerRadius: 8))
             }
 
             if let errorMsg = viewModel.importErrorMessage {
@@ -298,7 +343,7 @@ struct ContractAnalyzerView: View {
                     Text(viewModel.flaggedClauses.isEmpty ? "Clean Physician-Favorable Folio" : "\(viewModel.flaggedClauses.count) Predatory Clauses Flagged for Redline")
                         .font(.headline)
                         .foregroundStyle(MDEsqTheme.ivory)
-                    Text("Audited against RCW 49.62.020 (2026 WA $136,593.19 threshold), 42 U.S.C. § 1395nn, and WA medical malpractice tail & indemnification standards.")
+                    Text("Audited against RCW 49.62 (2026 WA L&I $126,858.83 W-2 / $317,147.09 1099; ESHB 1155 2027 ban), RCW 49.44.140 IP shield, and 42 U.S.C. § 1395nn.")
                         .font(.caption)
                         .foregroundStyle(MDEsqTheme.slateMuted)
                 }
@@ -321,17 +366,32 @@ struct ContractAnalyzerView: View {
                         .clipShape(RoundedRectangle(cornerRadius: 10))
                 }
 
-                ShareLink(
-                    item: viewModel.generateRedlineMemorandum(),
-                    subject: Text("MD Esq. Redline Audit — \(viewModel.documentTitle)")
-                ) {
-                    Label("Share Attorney Brief", systemImage: "paperplane.fill")
-                        .font(.caption.weight(.bold))
-                        .frame(maxWidth: .infinity)
-                        .padding(.vertical, 10)
-                        .background(MDEsqTheme.gold.opacity(0.18))
-                        .foregroundStyle(MDEsqTheme.gold)
-                        .clipShape(RoundedRectangle(cornerRadius: 10))
+                if let pdfURL = viewModel.generateRedlinePDFURL() {
+                    ShareLink(
+                        item: pdfURL,
+                        subject: Text("MD Esq. PDF Redline Dossier — \(viewModel.documentTitle)")
+                    ) {
+                        Label("Export PDF Brief", systemImage: "doc.richtext.fill")
+                            .font(.caption.weight(.bold))
+                            .frame(maxWidth: .infinity)
+                            .padding(.vertical, 10)
+                            .background(MDEsqTheme.gold.opacity(0.18))
+                            .foregroundStyle(MDEsqTheme.gold)
+                            .clipShape(RoundedRectangle(cornerRadius: 10))
+                    }
+                } else {
+                    ShareLink(
+                        item: viewModel.generateRedlineMemorandum(),
+                        subject: Text("MD Esq. Redline Audit — \(viewModel.documentTitle)")
+                    ) {
+                        Label("Share Attorney Brief", systemImage: "paperplane.fill")
+                            .font(.caption.weight(.bold))
+                            .frame(maxWidth: .infinity)
+                            .padding(.vertical, 10)
+                            .background(MDEsqTheme.gold.opacity(0.18))
+                            .foregroundStyle(MDEsqTheme.gold)
+                            .clipShape(RoundedRectangle(cornerRadius: 10))
+                    }
                 }
             }
         }
@@ -607,5 +667,48 @@ private struct ClauseRedlineCard: View {
             RoundedRectangle(cornerRadius: 16, style: .continuous)
                 .stroke(MDEsqTheme.borderSubtle, lineWidth: 1)
         )
+    }
+}
+
+// MARK: - VisionKit Document Camera Scanner Wrapper (Tier 2)
+private struct DocumentCameraScannerSheet: UIViewControllerRepresentable {
+    let onScanCompleted: ([UIImage]) -> Void
+    @Environment(\.dismiss) private var dismiss
+
+    func makeCoordinator() -> Coordinator {
+        Coordinator(parent: self)
+    }
+
+    func makeUIViewController(context: Context) -> VNDocumentCameraViewController {
+        let controller = VNDocumentCameraViewController()
+        controller.delegate = context.coordinator
+        return controller
+    }
+
+    func updateUIViewController(_ uiViewController: VNDocumentCameraViewController, context: Context) {}
+
+    final class Coordinator: NSObject, VNDocumentCameraViewControllerDelegate {
+        let parent: DocumentCameraScannerSheet
+
+        init(parent: DocumentCameraScannerSheet) {
+            self.parent = parent
+        }
+
+        func documentCameraViewController(_ controller: VNDocumentCameraViewController, didFinishWith scan: VNDocumentCameraScan) {
+            var images: [UIImage] = []
+            for idx in 0..<scan.pageCount {
+                images.append(scan.imageOfPage(at: idx))
+            }
+            parent.dismiss()
+            parent.onScanCompleted(images)
+        }
+
+        func documentCameraViewControllerDidCancel(_ controller: VNDocumentCameraViewController) {
+            parent.dismiss()
+        }
+
+        func documentCameraViewController(_ controller: VNDocumentCameraViewController, didFailWithError error: Error) {
+            parent.dismiss()
+        }
     }
 }

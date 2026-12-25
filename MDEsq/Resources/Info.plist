@@ -24,14 +24,14 @@
     <true/>
     <key>ITSAppUsesNonExemptEncryption</key>
     <false/>
+    <key>NSCameraUsageDescription</key>
+    <string>MDEsq uses the camera for on-device OCR scanning of printed physician employment contracts and hospital policies.</string>
     <key>NSMicrophoneUsageDescription</key>
     <string>MDEsq uses microphone access for on-device voice dictation of clinical case scenarios.</string>
     <key>NSSpeechRecognitionUsageDescription</key>
     <string>MDEsq uses speech recognition to transcribe clinical queries for medicolegal precedent matching.</string>
     <key>LSSupportsOpeningDocumentsInPlace</key>
     <true/>
-    <key>UIUserInterfaceStyle</key>
-    <string>Dark</string>
     <key>UIApplicationSceneManifest</key>
     <dict>
         <key>UIApplicationSupportsMultipleScenes</key>

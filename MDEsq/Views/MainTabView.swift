@@ -174,11 +174,44 @@ struct MainTabView: View {
     }
 }
 
-// MARK: - First-Hour Physician Crisis Triage Command Center (Unique Survival Feature)
+// MARK: - Interactive 2x3 First-Hour Physician Crisis Triage Command Center (Tier 2)
 private struct CrisisPlaybookSheetView: View {
     @Environment(\.dismiss) private var dismiss
     @State private var selectedPlaybookID: String = CrisisPlaybookDatabase.allPlaybooks[0].id
     @State private var copiedToast: String? = nil
+
+    private let gridColumns = [
+        GridItem(.flexible(), spacing: 10),
+        GridItem(.flexible(), spacing: 10)
+    ]
+
+    private var activePlaybook: CrisisPlaybook {
+        CrisisPlaybookDatabase.allPlaybooks.first(where: { $0.id == selectedPlaybookID }) ?? CrisisPlaybookDatabase.allPlaybooks[0]
+    }
+
+    private func shortTitle(for playbook: CrisisPlaybook) -> String {
+        switch playbook.id {
+        case "crisis-cmo-ambush": return "CMO Office Ambush"
+        case "crisis-catastrophic-outcome": return "OR / ICU Complication"
+        case "crisis-summons-served": return "Malpractice Summons"
+        case "crisis-fact-witness-subpoena": return "Fact Witness Subpoena"
+        case "crisis-fitness-for-duty": return "Fitness-for-Duty Order"
+        case "crisis-ip-invention-seizure": return "Hospital IP Seizure"
+        default: return playbook.title
+        }
+    }
+
+    private func safeSymbolName(for playbook: CrisisPlaybook) -> String {
+        switch playbook.id {
+        case "crisis-cmo-ambush": return "exclamationmark.shield.fill"
+        case "crisis-catastrophic-outcome": return "waveform.path.ecg.rectangle.fill"
+        case "crisis-summons-served": return "doc.badge.ellipsis"
+        case "crisis-fact-witness-subpoena": return "person.crop.circle.badge.exclamationmark"
+        case "crisis-fitness-for-duty": return "brain.head.profile"
+        case "crisis-ip-invention-seizure": return "cpu.fill"
+        default: return "bolt.shield.fill"
+        }
+    }
 
     var body: some View {
         NavigationStack {
@@ -187,25 +220,22 @@ private struct CrisisPlaybookSheetView: View {
 
                 ScrollView {
                     VStack(alignment: .leading, spacing: 18) {
-                        // Top Executive Alert Header
+                        // Top Executive Triage Header
                         VStack(alignment: .leading, spacing: 6) {
                             HStack {
                                 Label("FIRST-HOUR PHYSICIAN CRISIS TRIAGE", systemImage: "bolt.shield.fill")
                                     .font(.system(size: 10, weight: .black, design: .monospaced))
                                     .foregroundStyle(MDEsqTheme.crimson)
                                 Spacer()
-                                Text("6 ACUTE PROTOCOLS")
+                                Text("TAP SCENARIO")
                                     .font(.system(size: 10, weight: .bold, design: .monospaced))
                                     .foregroundStyle(MDEsqTheme.gold)
                             }
-                            Text("What to Do in the First 60 Minutes of a Legal Ambush")
-                                .font(.system(size: 20, weight: .bold, design: .serif))
+                            Text("What Just Happened? Select Your 60-Minute Protocol")
+                                .font(.system(size: 19, weight: .bold, design: .serif))
                                 .foregroundStyle(MDEsqTheme.ivory)
-                            Text("Physicians rarely lose their careers over the underlying clinical event—they lose them in the first 60 minutes through unrepresented concessions, coerced resignations, or EMR audit-log mistakes.")
-                                .font(.footnote)
-                                .foregroundStyle(MDEsqTheme.slateMuted)
                         }
-                        .padding(16)
+                        .padding(14)
                         .background(MDEsqTheme.navyCard)
                         .clipShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
                         .overlay(
@@ -213,105 +243,148 @@ private struct CrisisPlaybookSheetView: View {
                                 .stroke(MDEsqTheme.crimson.opacity(0.35), lineWidth: 1)
                         )
 
-                        // Playbook Cards
-                        ForEach(CrisisPlaybookDatabase.allPlaybooks) { item in
-                            VStack(alignment: .leading, spacing: 12) {
+                        // Interactive 2x3 Emergency Grid Selector
+                        LazyVGrid(columns: gridColumns, spacing: 10) {
+                            ForEach(CrisisPlaybookDatabase.allPlaybooks) { item in
+                                let isSelected = item.id == selectedPlaybookID
+                                Button {
+                                    MDEsqHaptics.selection()
+                                    withAnimation(.easeInOut(duration: 0.2)) {
+                                        selectedPlaybookID = item.id
+                                    }
+                                } label: {
+                                    VStack(alignment: .leading, spacing: 6) {
+                                        HStack {
+                                            Image(systemName: safeSymbolName(for: item))
+                                                .font(.system(size: 16, weight: .bold))
+                                                .foregroundStyle(isSelected ? Color.white : MDEsqTheme.crimson)
+                                            Spacer()
+                                            if isSelected {
+                                                Image(systemName: "checkmark.circle.fill")
+                                                    .font(.caption)
+                                                    .foregroundStyle(Color.white)
+                                            }
+                                        }
+                                        Text(shortTitle(for: item))
+                                            .font(.system(size: 13, weight: .bold))
+                                            .foregroundStyle(isSelected ? Color.white : MDEsqTheme.ivory)
+                                            .multilineTextAlignment(.leading)
+                                        Text(item.urgencyWindow)
+                                            .font(.system(size: 9, weight: .bold, design: .monospaced))
+                                            .foregroundStyle(isSelected ? Color.white.opacity(0.9) : MDEsqTheme.slateMuted)
+                                            .lineLimit(1)
+                                    }
+                                    .padding(12)
+                                    .frame(maxWidth: .infinity, alignment: .leading)
+                                    .background(isSelected ? MDEsqTheme.crimson : MDEsqTheme.navyCard)
+                                    .clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
+                                    .overlay(
+                                        RoundedRectangle(cornerRadius: 14, style: .continuous)
+                                            .stroke(isSelected ? MDEsqTheme.crimson : MDEsqTheme.borderSubtle, lineWidth: 1)
+                                    )
+                                }
+                                .buttonStyle(.plain)
+                            }
+                        }
+
+                        // Focused Active Playbook Card
+                        let item = activePlaybook
+                        VStack(alignment: .leading, spacing: 14) {
+                            HStack {
+                                Text(item.badge)
+                                    .font(.system(size: 10, weight: .bold, design: .monospaced))
+                                    .foregroundStyle(MDEsqTheme.gold)
+                                Spacer()
+                                Text(item.urgencyWindow)
+                                    .font(.system(size: 9.5, weight: .black, design: .monospaced))
+                                    .padding(.horizontal, 8)
+                                    .padding(.vertical, 3)
+                                    .background(MDEsqTheme.crimson.opacity(0.15))
+                                    .foregroundStyle(MDEsqTheme.crimson)
+                                    .clipShape(Capsule())
+                            }
+
+                            Text(item.title)
+                                .font(.system(size: 18, weight: .bold, design: .serif))
+                                .foregroundStyle(MDEsqTheme.ivory)
+
+                            // Fatal Trap Box
+                            VStack(alignment: .leading, spacing: 4) {
+                                Text("FATAL FIRST-HOUR MISTAKE TO AVOID")
+                                    .font(.system(size: 9.5, weight: .bold, design: .monospaced))
+                                    .foregroundStyle(MDEsqTheme.crimson)
+                                Text(item.fatalTrap)
+                                    .font(.caption)
+                                    .foregroundStyle(MDEsqTheme.parchment)
+                            }
+                            .padding(12)
+                            .frame(maxWidth: .infinity, alignment: .leading)
+                            .background(MDEsqTheme.crimson.opacity(0.09))
+                            .clipShape(RoundedRectangle(cornerRadius: 10))
+
+                            // Action Steps
+                            VStack(alignment: .leading, spacing: 8) {
+                                Text("MANDATORY ACTION PROTOCOL")
+                                    .font(.system(size: 9.5, weight: .bold, design: .monospaced))
+                                    .foregroundStyle(MDEsqTheme.emerald)
+                                ForEach(Array(item.first60MinutesSteps.enumerated()), id: \.offset) { idx, step in
+                                    HStack(alignment: .top, spacing: 8) {
+                                        Text("\(idx + 1).")
+                                            .font(.system(size: 11, weight: .bold, design: .monospaced))
+                                            .foregroundStyle(MDEsqTheme.gold)
+                                        Text(step)
+                                            .font(.caption)
+                                            .foregroundStyle(MDEsqTheme.ivory)
+                                    }
+                                }
+                            }
+
+                            // Verbatim Script Box
+                            VStack(alignment: .leading, spacing: 6) {
                                 HStack {
-                                    Text(item.badge)
-                                        .font(.system(size: 10, weight: .bold, design: .monospaced))
+                                    Text("VERBATIM PROTECTIVE STATEMENT / EMAIL")
+                                        .font(.system(size: 9.5, weight: .bold, design: .monospaced))
                                         .foregroundStyle(MDEsqTheme.gold)
                                     Spacer()
-                                    Text(item.urgencyWindow)
-                                        .font(.system(size: 9.5, weight: .black, design: .monospaced))
-                                        .padding(.horizontal, 8)
-                                        .padding(.vertical, 3)
-                                        .background(MDEsqTheme.crimson.opacity(0.15))
-                                        .foregroundStyle(MDEsqTheme.crimson)
-                                        .clipShape(Capsule())
-                                }
-
-                                Text(item.title)
-                                    .font(.system(size: 17, weight: .bold, design: .serif))
-                                    .foregroundStyle(MDEsqTheme.ivory)
-
-                                // Fatal Trap Box
-                                VStack(alignment: .leading, spacing: 4) {
-                                    Text("FATAL FIRST-HOUR MISTAKE TO AVOID")
-                                        .font(.system(size: 9.5, weight: .bold, design: .monospaced))
-                                        .foregroundStyle(MDEsqTheme.crimson)
-                                    Text(item.fatalTrap)
-                                        .font(.caption)
-                                        .foregroundStyle(MDEsqTheme.parchment)
-                                }
-                                .padding(10)
-                                .frame(maxWidth: .infinity, alignment: .leading)
-                                .background(MDEsqTheme.crimson.opacity(0.08))
-                                .clipShape(RoundedRectangle(cornerRadius: 10))
-
-                                // Action Steps
-                                VStack(alignment: .leading, spacing: 6) {
-                                    Text("MANDATORY ACTION PROTOCOL")
-                                        .font(.system(size: 9.5, weight: .bold, design: .monospaced))
-                                        .foregroundStyle(MDEsqTheme.emerald)
-                                    ForEach(Array(item.first60MinutesSteps.enumerated()), id: \.offset) { idx, step in
-                                        HStack(alignment: .top, spacing: 8) {
-                                            Text("\(idx + 1).")
-                                                .font(.system(size: 11, weight: .bold, design: .monospaced))
-                                                .foregroundStyle(MDEsqTheme.gold)
-                                            Text(step)
-                                                .font(.caption)
-                                                .foregroundStyle(MDEsqTheme.ivory)
+                                    Button {
+                                        UIPasteboard.general.string = item.verbatimScript
+                                        MDEsqHaptics.success()
+                                        copiedToast = "Copied Protective Script"
+                                        Task {
+                                            try? await Task.sleep(nanoseconds: 2_000_000_000)
+                                            copiedToast = nil
                                         }
-                                    }
-                                }
-
-                                // Verbatim Script Box
-                                VStack(alignment: .leading, spacing: 6) {
-                                    HStack {
-                                        Text("VERBATIM PROTECTIVE STATEMENT / EMAIL")
-                                            .font(.system(size: 9.5, weight: .bold, design: .monospaced))
+                                    } label: {
+                                        Label("Copy Script", systemImage: "doc.on.doc")
+                                            .font(.caption2.weight(.bold))
+                                            .padding(.horizontal, 9)
+                                            .padding(.vertical, 4)
+                                            .background(MDEsqTheme.gold.opacity(0.18))
                                             .foregroundStyle(MDEsqTheme.gold)
-                                        Spacer()
-                                        Button {
-                                            UIPasteboard.general.string = item.verbatimScript
-                                            MDEsqHaptics.success()
-                                            copiedToast = "Copied Protective Script"
-                                            Task {
-                                                try? await Task.sleep(nanoseconds: 2_000_000_000)
-                                                copiedToast = nil
-                                            }
-                                        } label: {
-                                            Label("Copy Script", systemImage: "doc.on.doc")
-                                                .font(.caption2.weight(.bold))
-                                                .padding(.horizontal, 9)
-                                                .padding(.vertical, 4)
-                                                .background(MDEsqTheme.gold.opacity(0.18))
-                                                .foregroundStyle(MDEsqTheme.gold)
-                                                .clipShape(Capsule())
-                                        }
+                                            .clipShape(Capsule())
                                     }
-                                    Text(item.verbatimScript)
-                                        .font(.system(size: 13, design: .serif))
-                                        .italic()
-                                        .foregroundStyle(MDEsqTheme.ivory)
-                                        .padding(10)
-                                        .frame(maxWidth: .infinity, alignment: .leading)
-                                        .background(MDEsqTheme.navyElevated)
-                                        .clipShape(RoundedRectangle(cornerRadius: 8))
                                 }
-
-                                Text("Authority: \(item.statutoryAnchor)")
-                                    .font(.system(size: 10, design: .monospaced))
-                                    .foregroundStyle(MDEsqTheme.slateMuted)
+                                Text(item.verbatimScript)
+                                    .font(.system(size: 13.5, design: .serif))
+                                    .italic()
+                                    .foregroundStyle(MDEsqTheme.ivory)
+                                    .padding(12)
+                                    .frame(maxWidth: .infinity, alignment: .leading)
+                                    .background(MDEsqTheme.navyElevated)
+                                    .clipShape(RoundedRectangle(cornerRadius: 8))
                             }
-                            .padding(16)
-                            .background(MDEsqTheme.navyCard)
-                            .clipShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
-                            .overlay(
-                                RoundedRectangle(cornerRadius: 16, style: .continuous)
-                                    .stroke(MDEsqTheme.borderSubtle, lineWidth: 1)
-                            )
+
+                            Text("Statutory Anchor: \(item.statutoryAnchor)")
+                                .font(.system(size: 10, design: .monospaced))
+                                .foregroundStyle(MDEsqTheme.slateMuted)
                         }
+                        .padding(16)
+                        .background(MDEsqTheme.navyCard)
+                        .clipShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
+                        .overlay(
+                            RoundedRectangle(cornerRadius: 16, style: .continuous)
+                                .stroke(MDEsqTheme.borderSubtle, lineWidth: 1)
+                        )
                     }
                     .padding(16)
                 }
@@ -342,21 +415,35 @@ private struct CrisisPlaybookSheetView: View {
     }
 }
 
-// MARK: - Global AI Legal Copilot Sheet (Cloudflare Edge + On-Device PHI Sanitizer)
+// MARK: - Global Multi-Turn AI Legal Copilot Sheet (Cloudflare Edge + Explicit Offline Disclosure)
+private struct CopilotMessageItem: Identifiable {
+    let id = UUID()
+    let role: String
+    let text: String
+    let phiRedacted: Int
+    let isOfflineFallback: Bool
+    let statusNote: String?
+}
+
 private struct AILegalCopilotSheetView: View {
     @Environment(\.dismiss) private var dismiss
     @State private var userQuestion: String = ""
-    @State private var conversationHistory: [(role: String, text: String, phiRedacted: Int)] = [
-        (
+    @State private var selectedJurisdiction: String = "WA"
+    @State private var conversationHistory: [CopilotMessageItem] = [
+        CopilotMessageItem(
             role: "assistant",
-            text: "MD Esq. Executive Legal Copilot online. Ask any question regarding Washington physician non-competes (RCW 49.62), physician invention protection (RCW 49.44.140), WMC 14-day Letters of Cooperation (RCW 18.130.180), HCQIA 30-day summary suspensions, or Stark Law FMV safe harbors. On-device PHI scrubbing is active.",
-            phiRedacted: 0
+            text: "MD Esq. Multi-Turn Legal Copilot online. Ask any question regarding Washington non-competes (RCW 49.62 & ESHB 1155), physician invention rights (RCW 49.44.140), WMC 14-day Letters of Cooperation, HCQIA 30-day summary suspensions, or Stark Law FMV safe harbors. Multi-turn context and on-device PHI scrubbing are active.",
+            phiRedacted: 0,
+            isOfflineFallback: false,
+            statusNote: "Ready • Multi-Turn Context Enabled"
         )
     ]
     @State private var isThinking: Bool = false
 
+    private let jurisdictions = ["WA", "OR", "CA", "NY", "Federal"]
+
     private let quickPrompts = [
-        "How do I void a 25-mile hospital non-compete in WA under RCW 49.62?",
+        "How do I void a 25-mile hospital non-compete in WA under RCW 49.62 & ESHB 1155?",
         "Can my hospital claim ownership of a medical app I built at home (RCW 49.44.140)?",
         "I just received a 14-day WMC Letter of Cooperation. What are my first 3 steps?",
         "Give me a Reptile defense answer for an incidental durotomy deposition question."
@@ -372,7 +459,7 @@ private struct AILegalCopilotSheetView: View {
                     HStack(spacing: 8) {
                         Image(systemName: "lock.shield.fill")
                             .foregroundStyle(MDEsqTheme.emerald)
-                        Text("On-Device Regex PHI Scrubber Active • Zero API Key Exposure (Cloudflare Edge)")
+                        Text("On-Device Regex PHI Scrubber • Multi-Turn Cloudflare Edge AI")
                             .font(.system(size: 10, weight: .bold, design: .monospaced))
                             .foregroundStyle(MDEsqTheme.emerald)
                         Spacer()
@@ -380,6 +467,27 @@ private struct AILegalCopilotSheetView: View {
                     .padding(.horizontal, 16)
                     .padding(.vertical, 8)
                     .background(MDEsqTheme.emerald.opacity(0.1))
+
+                    // Jurisdiction Selector Bar
+                    HStack(spacing: 6) {
+                        ForEach(jurisdictions, id: \.self) { stateCode in
+                            let isSelected = selectedJurisdiction == stateCode
+                            Button {
+                                MDEsqHaptics.selection()
+                                selectedJurisdiction = stateCode
+                            } label: {
+                                Text(stateCode)
+                                    .font(.system(size: 10.5, weight: .bold, design: .monospaced))
+                                    .frame(maxWidth: .infinity)
+                                    .padding(.vertical, 6)
+                                    .background(isSelected ? MDEsqTheme.gold : MDEsqTheme.navyCard)
+                                    .foregroundStyle(isSelected ? MDEsqTheme.obsidian : MDEsqTheme.slateMuted)
+                                    .clipShape(RoundedRectangle(cornerRadius: 8))
+                            }
+                        }
+                    }
+                    .padding(.horizontal, 16)
+                    .padding(.top, 10)
 
                     ScrollView {
                         VStack(alignment: .leading, spacing: 14) {
@@ -402,16 +510,22 @@ private struct AILegalCopilotSheetView: View {
                                 }
                             }
 
-                            ForEach(Array(conversationHistory.enumerated()), id: \.offset) { _, msg in
+                            ForEach(conversationHistory) { msg in
                                 VStack(alignment: .leading, spacing: 6) {
                                     HStack {
-                                        Text(msg.role == "user" ? "PHYSICIAN INQUIRY" : "MD ESQ. STATUTORY COPILOT")
+                                        Text(msg.role == "user" ? "PHYSICIAN INQUIRY" : (msg.isOfflineFallback ? "OFFLINE STATUTORY FALLBACK" : "MD ESQ. LIVE COPILOT"))
                                             .font(.system(size: 9, weight: .bold, design: .monospaced))
-                                            .foregroundStyle(msg.role == "user" ? MDEsqTheme.slateMuted : MDEsqTheme.gold)
+                                            .foregroundStyle(msg.role == "user" ? MDEsqTheme.slateMuted : (msg.isOfflineFallback ? MDEsqTheme.amber : MDEsqTheme.gold))
                                         if msg.phiRedacted > 0 {
-                                            Text("\(msg.phiRedacted) PHI Token(s) Scrubbed On-Device")
+                                            Text("\(msg.phiRedacted) PHI Scrubbed")
                                                 .font(.system(size: 9, weight: .bold, design: .monospaced))
                                                 .foregroundStyle(MDEsqTheme.emerald)
+                                        }
+                                        if let note = msg.statusNote, msg.role == "assistant" {
+                                            Text("• \(note)")
+                                                .font(.system(size: 9, design: .monospaced))
+                                                .foregroundStyle(msg.isOfflineFallback ? MDEsqTheme.amber : MDEsqTheme.emerald)
+                                                .lineLimit(1)
                                         }
                                         Spacer()
                                         if msg.role == "assistant" {
@@ -436,14 +550,14 @@ private struct AILegalCopilotSheetView: View {
                                 .clipShape(RoundedRectangle(cornerRadius: 14))
                                 .overlay(
                                     RoundedRectangle(cornerRadius: 14)
-                                        .stroke(msg.role == "assistant" ? MDEsqTheme.borderSubtle : Color.clear, lineWidth: 1)
+                                        .stroke(msg.isOfflineFallback ? MDEsqTheme.amber : (msg.role == "assistant" ? MDEsqTheme.borderSubtle : Color.clear), lineWidth: 1)
                                 )
                             }
 
                             if isThinking {
                                 HStack(spacing: 10) {
                                     ProgressView().tint(MDEsqTheme.gold)
-                                    Text("Analyzing RCW & Federal Statutory Authority…")
+                                    Text("Analyzing \(selectedJurisdiction) & Federal Statutory Authority…")
                                         .font(.caption)
                                         .foregroundStyle(MDEsqTheme.goldLight)
                                 }
@@ -455,7 +569,7 @@ private struct AILegalCopilotSheetView: View {
 
                     // Input Bar
                     HStack(spacing: 10) {
-                        TextField("Ask a contract, WMC, peer review, or deposition question…", text: $userQuestion)
+                        TextField("Ask a contract, WMC, peer review, or follow-up question…", text: $userQuestion)
                             .font(.subheadline)
                             .foregroundStyle(MDEsqTheme.ivory)
                             .padding(12)
@@ -478,6 +592,16 @@ private struct AILegalCopilotSheetView: View {
             .navigationTitle("AI Medicolegal Copilot")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
+                ToolbarItem(placement: .topBarLeading) {
+                    if conversationHistory.count > 1 {
+                        Button("Clear") {
+                            MDEsqHaptics.selection()
+                            conversationHistory = [conversationHistory[0]]
+                        }
+                        .font(.caption.weight(.semibold))
+                        .foregroundStyle(MDEsqTheme.crimson)
+                    }
+                }
                 ToolbarItem(placement: .topBarTrailing) {
                     Button("Done") { dismiss() }
                         .foregroundStyle(MDEsqTheme.gold)
@@ -491,18 +615,52 @@ private struct AILegalCopilotSheetView: View {
         guard !raw.isEmpty else { return }
         userQuestion = ""
         let scrubbed = PHISanitizer.scrub(raw)
-        conversationHistory.append((role: "user", text: scrubbed.sanitizedText, phiRedacted: scrubbed.redactedCount))
+
+        // Build multi-turn history excluding the welcome banner
+        let priorTurns: [EdgeAIChatTurn] = conversationHistory.dropFirst().map {
+            EdgeAIChatTurn(role: $0.role, text: $0.text)
+        }
+
+        conversationHistory.append(
+            CopilotMessageItem(
+                role: "user",
+                text: scrubbed.sanitizedText,
+                phiRedacted: scrubbed.redactedCount,
+                isOfflineFallback: false,
+                statusNote: nil
+            )
+        )
         isThinking = true
 
+        let targetState = selectedJurisdiction
         Task {
-            let reply = await MDEsqEdgeAIClient.shared.askCopilot(
+            defer {
+                Task { @MainActor in
+                    isThinking = false
+                }
+            }
+            let result = await MDEsqEdgeAIClient.shared.askCopilotDetailed(
                 prompt: scrubbed.sanitizedText,
-                systemContext: "Interactive Physician Legal Copilot Sheet."
+                systemContext: "Interactive Multi-Turn Physician Legal Copilot Sheet. Jurisdiction: \(targetState).",
+                jurisdiction: targetState,
+                history: priorTurns
             )
             await MainActor.run {
-                conversationHistory.append((role: "assistant", text: reply, phiRedacted: 0))
+                conversationHistory.append(
+                    CopilotMessageItem(
+                        role: "assistant",
+                        text: result.text,
+                        phiRedacted: 0,
+                        isOfflineFallback: result.isOfflineFallback,
+                        statusNote: result.statusNote
+                    )
+                )
                 isThinking = false
-                MDEsqHaptics.success()
+                if result.isOfflineFallback {
+                    MDEsqHaptics.warning()
+                } else {
+                    MDEsqHaptics.success()
+                }
             }
         }
     }

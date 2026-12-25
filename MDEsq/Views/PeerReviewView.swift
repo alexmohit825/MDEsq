@@ -7,10 +7,32 @@ struct PeerReviewView: View {
     }
 
     @State private var selectedArena: DefenseArena = .hospitalHCQIA
-    @State private var shamFactors: [ShamFactor] = PeerReviewDatabase.shamFactors
-    @State private var suspensionStartDate: Date = Date()
-    @State private var showNPDBMatrix: Bool = true
+    @State private var shamFactors: [ShamFactor] = PeerReviewView.loadSavedShamFactors()
+    @State private var suspensionStartDate: Date = PeerReviewView.loadSavedSuspensionDate()
     @State private var copiedToast: String? = nil
+
+    private static let shamSavedKey = "mdesq_sham_selected_ids"
+    private static let suspensionDateKey = "mdesq_suspension_start_ts"
+
+    private static func loadSavedShamFactors() -> [ShamFactor] {
+        let savedIDs = Set(UserDefaults.standard.stringArray(forKey: shamSavedKey) ?? [])
+        return PeerReviewDatabase.shamFactors.map { factor in
+            var copy = factor
+            copy.isSelected = savedIDs.contains(factor.id)
+            return copy
+        }
+    }
+
+    private static func loadSavedSuspensionDate() -> Date {
+        let ts = UserDefaults.standard.double(forKey: suspensionDateKey)
+        return ts > 0 ? Date(timeIntervalSince1970: ts) : Date()
+    }
+
+    private func persistPeerReviewState() {
+        let selectedIDs = shamFactors.filter { $0.isSelected }.map { $0.id }
+        UserDefaults.standard.set(selectedIDs, forKey: Self.shamSavedKey)
+        UserDefaults.standard.set(suspensionStartDate.timeIntervalSince1970, forKey: Self.suspensionDateKey)
+    }
 
     private var shamScore: Int {
         shamFactors.filter { $0.isSelected }.reduce(0) { $0 + $1.weight }
@@ -64,7 +86,7 @@ struct PeerReviewView: View {
                     }
                     .padding(.horizontal, 16)
                     .padding(.top, 12)
-                    .padding(.bottom, 40)
+                    .padding(.bottom, 110)
                 }
 
                 if let toast = copiedToast {
@@ -131,6 +153,9 @@ struct PeerReviewView: View {
             .font(.footnote.weight(.semibold))
             .foregroundStyle(MDEsqTheme.parchment)
             .tint(MDEsqTheme.gold)
+            .onChange(of: suspensionStartDate) { _, _ in
+                persistPeerReviewState()
+            }
 
             HStack(spacing: 10) {
                 deadlineTile(
@@ -241,6 +266,7 @@ struct PeerReviewView: View {
                         for idx in shamFactors.indices {
                             shamFactors[idx].isSelected = false
                         }
+                        persistPeerReviewState()
                     }
                     .font(.caption.weight(.semibold))
                     .foregroundStyle(MDEsqTheme.crimson)
@@ -251,6 +277,7 @@ struct PeerReviewView: View {
                 Button {
                     MDEsqHaptics.impactLight()
                     factor.isSelected.toggle()
+                    persistPeerReviewState()
                 } label: {
                     HStack(alignment: .top, spacing: 12) {
                         Image(systemName: factor.isSelected ? "checkmark.square.fill" : "square")
@@ -518,7 +545,7 @@ struct PeerReviewView: View {
                 .foregroundStyle(MDEsqTheme.gold)
 
             ForEach(PeerReviewDatabase.wmcSanctionTiers) { tier in
-                VStack(alignment: .leading, spacing: 4) {
+                VStack(alignment: .leading, spacing: 6) {
                     HStack {
                         Text(tier.tierName)
                             .font(.subheadline.weight(.bold))
@@ -527,6 +554,23 @@ struct PeerReviewView: View {
                         Text(tier.citation)
                             .font(.system(size: 10, design: .monospaced))
                             .foregroundStyle(MDEsqTheme.gold)
+                    }
+                    HStack(spacing: 6) {
+                        Text(tier.npdbReportable ? "NPDB REPORTABLE" : "NON-REPORTABLE TO NPDB")
+                            .font(.system(size: 9.5, weight: .bold, design: .monospaced))
+                            .padding(.horizontal, 7)
+                            .padding(.vertical, 3)
+                            .background((tier.npdbReportable ? MDEsqTheme.crimson : MDEsqTheme.emerald).opacity(0.16))
+                            .foregroundStyle(tier.npdbReportable ? MDEsqTheme.crimson : MDEsqTheme.emerald)
+                            .clipShape(Capsule())
+
+                        Text(tier.publicRecord ? "PUBLIC RECORD" : "CONFIDENTIAL")
+                            .font(.system(size: 9.5, weight: .bold, design: .monospaced))
+                            .padding(.horizontal, 7)
+                            .padding(.vertical, 3)
+                            .background((tier.publicRecord ? MDEsqTheme.amber : MDEsqTheme.emerald).opacity(0.16))
+                            .foregroundStyle(tier.publicRecord ? MDEsqTheme.amber : MDEsqTheme.emerald)
+                            .clipShape(Capsule())
                     }
                     Text(tier.description)
                         .font(.caption)

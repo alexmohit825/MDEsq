@@ -21,7 +21,7 @@ struct PrecedentFinderView: View {
                     }
                     .padding(.horizontal, 16)
                     .padding(.top, 12)
-                    .padding(.bottom, 40)
+                    .padding(.bottom, 110)
                 }
 
                 if let toast = viewModel.copiedToast {
@@ -202,9 +202,12 @@ struct PrecedentFinderView: View {
     private func aiSynthesisCard(brief: String) -> some View {
         VStack(alignment: .leading, spacing: 10) {
             HStack {
-                Label("AI EDGE CUSTOM CASE DEFENSE & CHARTING FORMULA", systemImage: "sparkles")
+                Label(
+                    viewModel.aiIsOfflineFallback ? "OFFLINE STATUTORY FALLBACK (AI UNREACHABLE)" : "AI EDGE CUSTOM CASE DEFENSE & CHARTING FORMULA",
+                    systemImage: viewModel.aiIsOfflineFallback ? "wifi.slash" : "sparkles"
+                )
                     .font(.system(size: 10, weight: .bold, design: .monospaced))
-                    .foregroundStyle(MDEsqTheme.gold)
+                    .foregroundStyle(viewModel.aiIsOfflineFallback ? MDEsqTheme.amber : MDEsqTheme.gold)
                 Spacer()
                 Button {
                     UIPasteboard.general.string = brief
@@ -216,16 +219,21 @@ struct PrecedentFinderView: View {
                         .foregroundStyle(MDEsqTheme.goldLight)
                 }
             }
+            if let note = viewModel.aiStatusNote {
+                Text(note)
+                    .font(.system(size: 10, weight: .semibold, design: .monospaced))
+                    .foregroundStyle(viewModel.aiIsOfflineFallback ? MDEsqTheme.amber : MDEsqTheme.emerald)
+            }
             Text(brief)
                 .font(.system(size: 13.5, design: .serif))
                 .foregroundStyle(MDEsqTheme.ivory)
         }
         .padding(16)
-        .background(MDEsqTheme.gold.opacity(0.11))
+        .background((viewModel.aiIsOfflineFallback ? MDEsqTheme.amber : MDEsqTheme.gold).opacity(0.11))
         .clipShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
         .overlay(
             RoundedRectangle(cornerRadius: 16, style: .continuous)
-                .stroke(MDEsqTheme.gold, lineWidth: 1)
+                .stroke(viewModel.aiIsOfflineFallback ? MDEsqTheme.amber : MDEsqTheme.gold, lineWidth: 1)
         )
     }
 
